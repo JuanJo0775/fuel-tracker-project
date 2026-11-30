@@ -16,6 +16,9 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-  { files: ['*.config.js'], languageOptions: { globals: globals.node } },
+  {
+    files: ['*.config.js', 'tests/integration/**'],
+    languageOptions: { globals: globals.node },
+  },
   prettier,
 ];

@@ -1,0 +1,4 @@
+project_id = "fuel-tracker"
+
+[auth]
+enable_signup = false
