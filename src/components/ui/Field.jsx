@@ -1,21 +1,25 @@
 import { useId } from 'react';
 
-export default function Field({ label, error, ...input }) {
+export default function Field({ label, icon: Icon, error, trailing, ...input }) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="mb-1.5 flex items-center gap-2 text-suave">
+        {Icon && <Icon aria-hidden="true" size={20} />}
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="mt-1 w-full rounded-md border border-slate-300 p-3"
-        {...input}
-      />
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="campo"
+          {...input}
+        />
+        {trailing}
+      </div>
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-700">
+        <p id={`${id}-error`} className="mt-1 text-sm text-alerta">
           {error}
         </p>
       )}

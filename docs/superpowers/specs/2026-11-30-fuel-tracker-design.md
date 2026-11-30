@@ -65,9 +65,9 @@ y solo `infrastructure` habla con Supabase. Solo se crean los módulos que se us
 
 **Decisiones mías**
 - Orden: fecha, luego kilometraje, luego fecha de creación. La app señala fechas repetidas.
-- Solo es inválido el intervalo que disminuye (SDD §9.2). Kilometraje igual: 0 km, válido. El
-  historial marca los intervalos inválidos y los saltos de más de 2.000 km para corregirlos, porque
-  un dato mal digitado también puede inflar el intervalo siguiente.
+- Es inválido el intervalo que disminuye (SDD §9.2) y, por decisión del usuario, también se excluye
+  el siguiente hasta que se corrija el dato. Kilometraje igual: 0 km, válido. El historial marca los
+  intervalos inválidos, los excluidos y los saltos de más de 2.000 km.
 - Si los km válidos suman 0, no hay indicadores por km.
 - Dinero en centavos enteros dentro del dominio; la interfaz muestra pesos sin decimales.
 - «Hoy» y «mes actual» se calculan en `America/Bogota`. Las fechas son texto `YYYY-MM-DD`.

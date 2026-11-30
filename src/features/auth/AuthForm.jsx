@@ -1,18 +1,34 @@
+import Brand, { Monogram } from '../../components/brand/Brand.jsx';
+
 export default function AuthForm({
   title,
+  brand = false,
   action,
   pendingText,
   pending,
   error,
   onSubmit,
+  secondary,
   children,
 }) {
   return (
-    <main className="mx-auto max-w-sm p-4">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-5">
+      {brand ? (
+        <h1 className="mb-4 flex flex-col items-center gap-3">
+          <Monogram className="size-24" />
+          <span className="text-3xl font-bold">
+            Fuel <span className="text-acento">Tracker</span>
+          </span>
+        </h1>
+      ) : (
+        <>
+          <Brand className="mb-6 text-xl" />
+          <h1 className="mb-2 text-2xl font-bold">{title}</h1>
+        </>
+      )}
       <form
         noValidate
-        className="mt-4 space-y-4"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();
@@ -20,17 +36,14 @@ export default function AuthForm({
       >
         {children}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-alerta">
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-md bg-slate-900 p-3 font-medium text-white disabled:opacity-50"
-        >
+        <button type="submit" disabled={pending} className="btn btn-primario w-full">
           {pending ? pendingText : action}
         </button>
+        {secondary}
       </form>
     </main>
   );

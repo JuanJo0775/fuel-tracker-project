@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { createTankingRepository } from '../../src/infrastructure/supabase/tankingRepository.js';
 
 const url = process.env.SUPABASE_TEST_URL;
 const anonKey = process.env.SUPABASE_TEST_ANON_KEY;
@@ -114,5 +115,26 @@ describe.skipIf(!configured)('seguridad de tankings', () => {
       password: randomUUID(),
     });
     expect(error).not.toBeNull();
+  });
+});
+
+describe.skipIf(!configured)('repositorio de tanqueos', () => {
+  test('escribe, lee y respeta al propietario', async () => {
+    const admin = newClient(serviceKey);
+    const owner = await createUser(admin);
+    const other = await createUser(admin);
+    const repository = createTankingRepository(owner.client);
+    const value = { id: randomUUID(), date: '2026-02-01', odometer: 10, amountCents: 15000050 };
+
+    await repository.insert(value, owner.id);
+    await expect(repository.insert(value, owner.id)).rejects.toMatchObject({ code: 'duplicado' });
+    await expect(
+      createTankingRepository(other.client).insert({ ...value, id: randomUUID() }, owner.id),
+    ).rejects.toMatchObject({ code: 'sesion' });
+
+    await repository.update(value.id, { ...value, odometer: 20 });
+    expect(await repository.list()).toMatchObject([{ odometer: 20, amountCents: 15000050 }]);
+    await repository.remove(value.id);
+    expect(await repository.list()).toEqual([]);
   });
 });

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test } from 'vitest';
 import App from '../../src/app/App.jsx';
 import { fakeRepository } from './fakeRepository.js';
+import { fakeTankings } from './fakeTankings.js';
 
 const type = (label, value) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -17,13 +18,13 @@ beforeEach(() => window.history.replaceState(null, '', '/'));
 
 describe('autenticación', () => {
   test('mientras carga no muestra ni el acceso ni el contenido', () => {
-    render(<App repository={fakeRepository('cargando')} />);
+    render(<App createTankings={fakeTankings()} repository={fakeRepository('cargando')} />);
     expect(screen.getByText('Cargando…')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   test('sin sesión lleva al acceso, sin enlace de registro', () => {
-    render(<App repository={fakeRepository('sin-sesion')} />);
+    render(<App createTankings={fakeTankings()} repository={fakeRepository('sin-sesion')} />);
     expect(window.location.hash).toBe('#/entrar');
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(screen.queryByText(/regístr|registrar|crear cuenta/i)).not.toBeInTheDocument();
@@ -32,7 +33,7 @@ describe('autenticación', () => {
   test('entra, y al perder la sesión oculta lo privado', async () => {
     const repository = fakeRepository('sin-sesion');
     repository.signIn.mockImplementation(async () => repository.set('con-sesion'));
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     await login();
     expect(repository.signIn).toHaveBeenCalledWith('a@example.test', 'secreta-de-prueba');
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
@@ -43,7 +44,7 @@ describe('autenticación', () => {
 
   test('valida los campos vacíos sin llamar al servicio', async () => {
     const repository = fakeRepository('sin-sesion');
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     await click('Entrar');
     expect(screen.getByText('Escribe tu correo.')).toBeInTheDocument();
     expect(screen.getByText('Escribe tu contraseña.')).toBeInTheDocument();
@@ -53,7 +54,7 @@ describe('autenticación', () => {
   test('no envía dos veces mientras espera', async () => {
     const repository = fakeRepository('sin-sesion');
     repository.signIn.mockImplementation(() => new Promise(() => {}));
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     await login();
     expect(screen.getByRole('button', { name: 'Entrando…' })).toBeDisabled();
     expect(repository.signIn).toHaveBeenCalledTimes(1);
@@ -66,7 +67,7 @@ describe('autenticación', () => {
   ])('explica el error de %s', async (code, message) => {
     const repository = fakeRepository('sin-sesion');
     repository.signIn.mockRejectedValue({ code });
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     await login();
     expect(screen.getByRole('alert')).toHaveTextContent(message);
   });
@@ -74,7 +75,7 @@ describe('autenticación', () => {
   test('pide la recuperación con la dirección del sitio', async () => {
     const repository = fakeRepository('sin-sesion');
     window.location.hash = '#/recuperar';
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     type('Correo', 'a@example.test');
     await click('Enviar enlace');
     expect(repository.requestPasswordReset).toHaveBeenCalledWith(
@@ -88,14 +89,14 @@ describe('autenticación', () => {
 
   test('avisa si el enlace de recuperación no abrió sesión', () => {
     window.history.replaceState(null, '', '/?code=abc');
-    render(<App repository={fakeRepository('sin-sesion')} />);
+    render(<App createTankings={fakeTankings()} repository={fakeRepository('sin-sesion')} />);
     expect(screen.getByText(/mismo navegador/)).toBeInTheDocument();
   });
 
   test('la recuperación obliga a elegir una contraseña válida', async () => {
     const repository = fakeRepository('recuperacion');
     repository.updatePassword.mockImplementation(async () => repository.set('con-sesion'));
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     expect(window.location.hash).toBe('#/nueva-clave');
     type('Nueva contraseña', 'corta');
     type('Repite la contraseña', 'corta');
@@ -115,7 +116,7 @@ describe('autenticación', () => {
   test('muestra el error al cerrar sesión', async () => {
     const repository = fakeRepository('con-sesion');
     repository.signOut.mockRejectedValue({ code: 'conexion' });
-    render(<App repository={repository} />);
+    render(<App createTankings={fakeTankings()} repository={repository} />);
     await click('Cerrar sesión');
     expect(screen.getByRole('alert')).toHaveTextContent('No hay conexión');
   });

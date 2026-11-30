@@ -1,3 +1,4 @@
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import Field from '../../components/ui/Field.jsx';
@@ -17,6 +18,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
+  const [visible, setVisible] = useState(false);
+  const Toggle = visible ? EyeOff : Eye;
 
   function handleSubmit() {
     const found = {
@@ -24,12 +27,17 @@ export default function LoginPage() {
       password: password ? null : 'Escribe tu contraseña.',
     };
     setErrors(found);
-    if (!found.email && !found.password) submit(() => repository.signIn(email.trim(), password));
+    if (found.email || found.password) return;
+    submit(async () => {
+      await repository.signIn(email.trim(), password);
+      // El enlace del correo ya no importa: que el aviso no reaparezca al salir.
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    });
   }
 
   return (
     <AuthForm
-      title="Fuel Tracker"
+      brand
       action="Entrar"
       pendingText="Entrando…"
       pending={pending}
@@ -37,13 +45,14 @@ export default function LoginPage() {
       onSubmit={handleSubmit}
     >
       {cameFromEmailLink() && (
-        <p className="text-sm text-amber-800">
+        <p className="text-alerta">
           El enlace no abrió la sesión. Ábrelo en el mismo navegador donde lo pediste, o pide uno
           nuevo.
         </p>
       )}
       <Field
         label="Correo"
+        icon={Mail}
         type="email"
         autoComplete="username"
         value={email}
@@ -52,7 +61,18 @@ export default function LoginPage() {
       />
       <Field
         label="Contraseña"
-        type="password"
+        icon={Lock}
+        type={visible ? 'text' : 'password'}
+        trailing={
+          <button
+            type="button"
+            className="btn-icono"
+            aria-label={visible ? 'Ocultar la clave' : 'Mostrar la clave'}
+            onClick={() => setVisible(!visible)}
+          >
+            <Toggle aria-hidden="true" size={22} />
+          </button>
+        }
         autoComplete="current-password"
         value={password}
         error={errors.password}
