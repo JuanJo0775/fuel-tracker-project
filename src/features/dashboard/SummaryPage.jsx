@@ -17,7 +17,12 @@ export default function SummaryPage() {
     setAsking(false);
     submit(async () => {
       await service.clear();
-      await repository.signOut();
+      try {
+        await repository.signOut();
+      } catch (failure) {
+        service.reopen();
+        throw failure;
+      }
     });
   }
 

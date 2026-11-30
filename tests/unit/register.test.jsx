@@ -98,6 +98,15 @@ describe('registrar un tanqueo', () => {
     expect(odometer()).toHaveValue('41000');
   });
 
+  test('mientras guarda no se puede limpiar', async () => {
+    const { repository } = await open();
+    repository.insert.mockImplementation(() => new Promise(() => {}));
+    type('Kilometraje del odómetro', '41000');
+    type('Valor pagado', '1000');
+    await click('Guardar tanqueo');
+    expect(screen.getByRole('button', { name: 'Limpiar' })).toBeDisabled();
+  });
+
   test('un doble toque guarda una sola vez y se puede limpiar', async () => {
     const { repository } = await open();
     type('Kilometraje del odómetro', '41000');

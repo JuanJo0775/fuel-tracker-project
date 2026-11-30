@@ -132,7 +132,9 @@ export default function TankingForm({ initial, others, onSubmit, submitLabel, se
           <Fuel aria-hidden="true" size={20} />
           {saving ? 'Guardando…' : warnings.length > 0 ? 'Guardar de todos modos' : submitLabel}
         </button>
-        {secondary}
+        <fieldset disabled={saving} className="contents">
+          {secondary}
+        </fieldset>
       </div>
     </form>
   );

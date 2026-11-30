@@ -1,5 +1,6 @@
 import { ChartColumn, Plus, Route } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
+import SessionNotice from '../../features/tankings/SessionNotice.jsx';
 import Brand from '../brand/Brand.jsx';
 
 // Barra inferior en el celular; lateral desde 900 px.
@@ -32,6 +33,7 @@ export default function AppShell() {
         </NavLink>
       </nav>
       <main className="mx-auto w-full max-w-xl px-4 pt-4 pb-28 min-[900px]:max-w-3xl min-[900px]:px-8 min-[900px]:pb-8">
+        <SessionNotice />
         <Outlet />
       </main>
     </div>

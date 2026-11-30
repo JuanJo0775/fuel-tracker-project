@@ -149,3 +149,19 @@ describe('cerrar sesión', () => {
     expect(await tankings.store.listPending('u1')).toEqual([]);
   });
 });
+
+describe('sesión que hay que renovar', () => {
+  test('pide volver a entrar sin descartar lo pendiente', async () => {
+    const tankings = fakeTankings(rows);
+    tankings.repository.insert.mockRejectedValue(fail('sesion'));
+    await tankings.store.putPending('u1', {
+      tanking: tanking('2026-02-10', 41250),
+      status: 'pendiente',
+      queuedAt: '1',
+    });
+    const { repository } = await open(tankings);
+    await click('Volver a entrar');
+    expect(repository.signOut).toHaveBeenCalled();
+    expect(await tankings.store.listPending('u1')).toHaveLength(1);
+  });
+});

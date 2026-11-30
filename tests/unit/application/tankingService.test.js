@@ -22,13 +22,19 @@ function fakeRepository() {
 }
 
 let database = 0;
-function setup({ userId = 'u1', name = `db-${++database}`, repository = fakeRepository() } = {}) {
+function setup({
+  userId = 'u1',
+  name = `db-${++database}`,
+  repository = fakeRepository(),
+  waitMs,
+} = {}) {
   let tick = 0;
   const store = createLocalStore(name);
   const service = createTankingService({
     repository,
     store,
     userId,
+    waitMs,
     now: () => `2026-01-01T00:00:0${tick++}Z`,
   });
   let state;
@@ -187,5 +193,63 @@ describe('cargar, editar y borrar', () => {
     await t.service.clear();
     expect(await t.store.readHistory('u1')).toBeNull();
     expect(await t.store.listPending('u1')).toEqual([]);
+  });
+});
+
+const deferred = () => {
+  let resolve;
+  const promise = new Promise((done) => (resolve = done));
+  return { promise, resolve };
+};
+
+describe('carreras entre envíos, cargas y salida', () => {
+  test('un id repetido deja en el servidor los valores corregidos', async () => {
+    const t = setup();
+    t.repository.insert.mockRejectedValueOnce(fail('conexion'));
+    await t.service.register(value('a', 100));
+    t.repository.insert.mockRejectedValueOnce(fail('duplicado'));
+    await t.service.correct('a', { date: '2026-01-01', odometer: 150, amountCents: 1000 });
+    expect(t.repository.update.mock.calls[0]).toMatchObject(['a', { odometer: 150 }]);
+    expect(t.state().history).toMatchObject([{ id: 'a', odometer: 150 }]);
+    expect(t.state().pending).toEqual([]);
+  });
+
+  test('una carga lenta no borra lo enviado mientras tanto', async () => {
+    const t = setup();
+    const slow = deferred();
+    t.repository.list.mockImplementationOnce(() => slow.promise);
+    const loading = t.service.load();
+    await vi.waitFor(() => expect(t.repository.list).toHaveBeenCalled());
+    await t.service.register(value('a'));
+    slow.resolve([]);
+    await loading;
+    expect(ids(t.state().history)).toEqual(['a']);
+    expect(ids(await t.store.readHistory('u1'))).toEqual(['a']);
+  });
+
+  test('un envío que no responde no deja el formulario esperando', async () => {
+    const t = setup({ waitMs: 20 });
+    t.repository.insert.mockImplementation(() => new Promise(() => {}));
+    expect(await t.service.register(value('a'))).toBe('pendiente');
+  });
+
+  test('una carga que termina después de salir no vuelve a guardar la copia', async () => {
+    const t = setup();
+    const slow = deferred();
+    t.repository.list.mockImplementationOnce(() => slow.promise);
+    const loading = t.service.load();
+    await vi.waitFor(() => expect(t.repository.list).toHaveBeenCalled());
+    await t.service.clear();
+    slow.resolve([value('a')]);
+    await loading;
+    expect(await t.store.readHistory('u1')).toBeNull();
+  });
+
+  test('si la copia local falla, salir sigue siendo posible', async () => {
+    const t = setup();
+    t.store.clearUser = async () => {
+      throw new Error('base perdida');
+    };
+    await expect(t.service.clear()).resolves.toBeUndefined();
   });
 });

@@ -4,6 +4,7 @@ export function createTankingService({
   store,
   userId,
   now = () => new Date().toISOString(),
+  waitMs = 6000,
 }) {
   let state = { phase: 'cargando', history: [], pending: [], stale: false, needsSession: false };
   const listeners = new Set();
@@ -11,6 +12,7 @@ export function createTankingService({
   let requested = false;
   let sending = null;
   let closed = false;
+  let writes = 0; // Cambios confirmados: una lectura anterior a ellos ya no vale.
 
   function publish(changes) {
     state = { ...state, ...changes };
@@ -40,9 +42,20 @@ export function createTankingService({
 
   async function accept(tanking) {
     if (closed) return;
+    writes += 1;
     await setHistory([...without(tanking.id), tanking], { needsSession: false });
     await store.deletePending(userId, tanking.id);
     await refreshPending();
+  }
+
+  // Un id repetido significa que ya llegó: se igualan sus valores, por si se corrigieron después.
+  async function send(item) {
+    try {
+      return await repository.insert(item.tanking, userId);
+    } catch (error) {
+      if (error.code !== 'duplicado') throw error;
+      return repository.update(item.id, item.tanking);
+    }
   }
 
   async function drain() {
@@ -52,11 +65,9 @@ export function createTankingService({
       if (!item) return;
       sending = item.id;
       try {
-        await accept(await repository.insert(item.tanking, userId));
+        await accept(await send(item));
       } catch (error) {
-        if (error.code === 'duplicado') {
-          await accept(item.tanking); // Ya había llegado; se perdió la respuesta.
-        } else if (error.code === 'rechazado') {
+        if (error.code === 'rechazado') {
           await store.putPending(userId, { ...item, status: 'atencion', reason: error.code });
           await refreshPending();
         } else {
@@ -104,7 +115,12 @@ export function createTankingService({
       const copy = await local(() => store.readHistory(userId));
       if (copy && state.phase !== 'listo') publish({ history: copy, phase: 'listo', stale: true });
       try {
-        const history = await repository.list();
+        let history;
+        let before;
+        do {
+          before = writes;
+          history = await repository.list();
+        } while (before !== writes && !closed);
         if (!closed) {
           await setHistory(history, { phase: 'listo', stale: false, needsSession: false });
         }
@@ -125,7 +141,10 @@ export function createTankingService({
       const tanking = { ...value, createdAt: queuedAt };
       await store.putPending(userId, { tanking, status: 'pendiente', queuedAt });
       await refreshPending();
-      await sync();
+      // La entrada ya está a salvo en la cola: no se espera indefinidamente al envío.
+      let timer;
+      await Promise.race([sync(), new Promise((done) => (timer = setTimeout(done, waitMs)))]);
+      clearTimeout(timer);
       return state.pending.find((item) => item.id === value.id)?.status ?? 'enviado';
     },
 
@@ -146,23 +165,27 @@ export function createTankingService({
 
     async update(id, values) {
       const saved = await repository.update(id, values);
+      writes += 1;
       await setHistory([...without(id), saved]);
     },
 
     async remove(id) {
       await repository.remove(id);
+      writes += 1;
       await setHistory(without(id));
     },
 
+    // Tras limpiar, nada de lo que estuviera en curso vuelve a escribir en el dispositivo.
     async clear() {
       closed = true;
       await running;
-      try {
-        await store.clearUser(userId);
-        publish({ history: [], pending: [] });
-      } finally {
-        closed = false;
-      }
+      await local(() => store.clearUser(userId));
+      publish({ history: [], pending: [] });
+    },
+
+    // Si al final no se pudo cerrar la sesión, el servicio vuelve a funcionar.
+    reopen() {
+      closed = false;
     },
   };
 }
