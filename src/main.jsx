@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { useRegisterSW } from 'virtual:pwa-register/react';
 import App from './app/App.jsx';
 import { createTankingService } from './application/tankings/tankingService.js';
 import { createLocalStore } from './infrastructure/local/localStore.js';
@@ -7,6 +8,7 @@ import { createAuthRepository } from './infrastructure/supabase/authRepository.j
 import { createSupabaseClient } from './infrastructure/supabase/client.js';
 import { ConfigError, readConfig } from './infrastructure/supabase/config.js';
 import { createTankingRepository } from './infrastructure/supabase/tankingRepository.js';
+import UpdatePrompt from './features/pwa/UpdatePrompt.jsx';
 import './styles/index.css';
 
 function buildApp() {
@@ -27,4 +29,9 @@ function buildApp() {
   }
 }
 
-createRoot(document.getElementById('root')).render(<StrictMode>{buildApp()}</StrictMode>);
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    {buildApp()}
+    <UpdatePrompt useRegister={useRegisterSW} />
+  </StrictMode>,
+);

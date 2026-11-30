@@ -2,8 +2,8 @@
 
 Aplicación web personal para registrar tanqueos y consultar gasto de combustible y kilometraje.
 
-Estado: registro e historial de tanqueos, también sin conexión. Faltan la instalación como app, las
-estadísticas y la importación. Diseño en `docs/superpowers/specs/`.
+Estado: registro e historial de tanqueos, también sin conexión. Se instala como app. Faltan las estadísticas y la
+importación. Diseño en `docs/superpowers/specs/`.
 
 ## Tecnologías
 
@@ -17,6 +17,12 @@ Prettier.
 - **Apariencia:** color y modo claro u oscuro, desde el Resumen.
 - Para entrar por primera vez se necesita conexión; quien ya entró puede registrar sin ella.
   Cerrar sesión borra la copia del dispositivo, incluidos los envíos pendientes.
+
+### Instalar y usar sin conexión
+
+La app se puede instalar desde el navegador (en iPhone: Compartir → «Añadir a pantalla de inicio»).
+Tras abrirla una vez con conexión, sus archivos quedan guardados y abre sin señal. Cuando hay una
+versión nueva, lo avisa y se actualiza al pulsar «Actualizar».
 
 ## Requisitos
 

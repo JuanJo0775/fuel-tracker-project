@@ -4,6 +4,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import AppearancePanel from '../appearance/AppearancePanel.jsx';
 import { useAuth } from '../auth/useAuth.js';
 import { useSubmit } from '../auth/useSubmit.js';
+import InstallPanel from '../pwa/InstallPanel.jsx';
 import { useTankings } from '../tankings/useTankings.js';
 
 export default function SummaryPage() {
@@ -32,6 +33,7 @@ export default function SummaryPage() {
       <p className="text-suave">Las estadísticas llegan pronto.</p>
       {queue.length > 0 && <p>Tanqueos sin enviar: {queue.length}.</p>}
       <AppearancePanel />
+      <InstallPanel />
       <button
         type="button"
         disabled={pending}
