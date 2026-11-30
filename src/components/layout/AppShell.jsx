@@ -1,4 +1,4 @@
-import { ChartColumn, Plus, Route } from 'lucide-react';
+import { ChartColumn, Plus, Route, Settings } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import SessionNotice from '../../features/tankings/SessionNotice.jsx';
 import Brand from '../brand/Brand.jsx';
@@ -32,7 +32,16 @@ export default function AppShell() {
           Historial
         </NavLink>
       </nav>
-      <main className="mx-auto w-full max-w-xl px-4 pt-4 pb-28 min-[900px]:max-w-3xl min-[900px]:px-8 min-[900px]:pb-8">
+      {/* Arriba a la derecha en el celular; al pie del lateral en el computador. */}
+      <NavLink
+        to="/ajustes"
+        aria-label="Ajustes"
+        className="btn-icono absolute top-2 right-3 z-10 aria-[current=page]:text-acento min-[900px]:fixed min-[900px]:top-auto min-[900px]:right-auto min-[900px]:bottom-4 min-[900px]:left-4 min-[900px]:flex min-[900px]:w-52 min-[900px]:justify-start min-[900px]:gap-3 min-[900px]:px-4"
+      >
+        <Settings aria-hidden="true" />
+        <span className="hidden min-[900px]:inline">Ajustes</span>
+      </NavLink>
+      <main className="mx-auto w-full max-w-xl px-4 pt-4 pb-28 min-[900px]:max-w-5xl min-[900px]:px-8 min-[900px]:pb-8">
         <SessionNotice />
         <Outlet />
       </main>

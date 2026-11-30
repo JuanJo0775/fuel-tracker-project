@@ -36,9 +36,9 @@ describe('autenticación', () => {
     render(<App createTankings={fakeTankings()} repository={repository} />);
     await login();
     expect(repository.signIn).toHaveBeenCalledWith('a@example.test', 'secreta-de-prueba');
-    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Historial' })).toBeInTheDocument();
     await act(async () => repository.set('sin-sesion'));
-    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Historial' })).not.toBeInTheDocument();
     expect(window.location.hash).toBe('#/entrar');
   });
 
@@ -114,6 +114,7 @@ describe('autenticación', () => {
   });
 
   test('muestra el error al cerrar sesión', async () => {
+    window.location.hash = '#/ajustes';
     const repository = fakeRepository('con-sesion');
     repository.signOut.mockRejectedValue({ code: 'conexion' });
     render(<App createTankings={fakeTankings()} repository={repository} />);

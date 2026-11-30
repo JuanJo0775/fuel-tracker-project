@@ -7,6 +7,7 @@ import RequireAuth from '../features/auth/RequireAuth.jsx';
 import { useAuth } from '../features/auth/useAuth.js';
 import SummaryPage from '../features/dashboard/SummaryPage.jsx';
 import HistoryPage from '../features/history/HistoryPage.jsx';
+import SettingsPage from '../features/settings/SettingsPage.jsx';
 import RegisterPage from '../features/tankings/RegisterPage.jsx';
 import TankingsProvider from '../features/tankings/TankingsProvider.jsx';
 
@@ -33,6 +34,7 @@ export default function AppRoutes({ createTankings }) {
           <Route path="/" element={<SummaryPage />} />
           <Route path="/registrar" element={<RegisterPage />} />
           <Route path="/historial" element={<HistoryPage />} />
+          <Route path="/ajustes" element={<SettingsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

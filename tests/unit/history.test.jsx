@@ -131,7 +131,7 @@ describe('historial', () => {
 
 describe('cerrar sesión', () => {
   test('con pendientes avisa y solo borra al confirmar', async () => {
-    window.history.replaceState(null, '', '/#/');
+    window.history.replaceState(null, '', '/#/ajustes');
     const tankings = fakeTankings(rows);
     tankings.repository.insert.mockRejectedValue(fail('conexion'));
     await tankings.store.putPending('u1', {
