@@ -2,12 +2,12 @@
 
 Aplicación web personal para registrar tanqueos y consultar gasto de combustible y kilometraje.
 
-Estado: fase 1 (base). Todavía no registra datos. Diseño en `docs/superpowers/specs/`.
+Estado: fase 2 (acceso y base de datos). Todavía no registra tanqueos. Diseño en `docs/superpowers/specs/`.
 
 ## Tecnologías
 
-React, Vite, Tailwind CSS, Vitest, React Testing Library, ESLint y Prettier. Supabase llega en la
-fase 2.
+React, Vite, Tailwind CSS, React Router, Supabase, Vitest, React Testing Library, ESLint y
+Prettier.
 
 ## Requisitos
 
@@ -39,11 +39,31 @@ npm run preview
 
 ## Variables de entorno
 
-Ver `.env.example`. Se usan desde la fase 2. Las variables `VITE_*` quedan visibles en el navegador.
+Copia `.env.example` a `.env`. Las variables `VITE_*` quedan visibles en el navegador: usa solo la
+clave publicable. Para el despliegue, las dos se definen como variables del repositorio en GitHub
+(Settings → Secrets and variables → Actions → Variables).
 
 ## Supabase y migraciones
 
-Se documentan en la fase 2.
+1. Crea un proyecto en Supabase.
+2. En SQL Editor, ejecuta en orden los archivos de `supabase/migrations/`.
+3. En Authentication → Sign In / Providers, desactiva el registro de usuarios nuevos.
+4. En Authentication → URL Configuration, pon la URL del sitio y permite como redirección esa y
+   `http://localhost:5173/fuel-tracker-project/`.
+5. En Authentication → Users, crea tu usuario con confirmación automática.
+
+El correo integrado de Supabase tiene límites y suele entregar solo a miembros de la organización.
+El enlace de recuperación debe abrirse en el mismo navegador donde se pidió.
+
+### Pausa del plan gratuito
+
+El flujo `keepalive` consulta la base cada dos días. Supabase no garantiza que baste: si pausa el
+proyecto, se reactiva desde su panel.
+
+### Pruebas de seguridad
+
+`npm run test:integration` comprueba las reglas de acceso. Corre en CI contra un Supabase temporal;
+en local se omite. Nunca contra producción.
 
 ## Despliegue
 

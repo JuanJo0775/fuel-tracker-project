@@ -1,0 +1,29 @@
+name: Keepalive
+
+# El plan gratuito de Supabase pausa los proyectos inactivos.
+on:
+  schedule:
+    - cron: '17 11 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          answer=$(curl --silent --show-error --fail-with-body --retry 3 --max-time 30 \
+            -X POST "${URL%/}/rest/v1/rpc/keepalive" \
+            -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{}')
+          echo "Respuesta: $answer"
+          test "$answer" = '"ok"'
+      - name: Evitar que GitHub desactive la tarea
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keepalive.yml/enable"
