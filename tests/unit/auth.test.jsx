@@ -14,7 +14,10 @@ async function login() {
   await click('Entrar');
 }
 
-beforeEach(() => window.history.replaceState(null, '', '/'));
+beforeEach(() => {
+  localStorage.setItem('fuel-tracker:aviso-cookies', '1');
+  window.history.replaceState(null, '', '/');
+});
 
 describe('autenticación', () => {
   test('mientras carga no muestra ni el acceso ni el contenido', () => {

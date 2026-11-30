@@ -28,6 +28,9 @@ export default function AppearanceProvider({ storage = browserStorage(), childre
     const root = document.documentElement;
     root.dataset.color = color;
     root.dataset.modo = mode === 'auto' ? (systemDark ? 'oscuro' : 'claro') : mode;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', root.dataset.modo === 'oscuro' ? '#0d141b' : '#ffffff');
   }, [preferences, systemDark]);
 
   function update(changes) {

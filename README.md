@@ -15,7 +15,8 @@ Prettier.
 - **Registrar:** kilometraje, valor y fecha. Sin conexión queda «por enviar» y se envía solo.
 - **Historial:** filtros, edición y borrado (requieren conexión).
 - **Resumen:** indicadores históricos, análisis por mes con comparación y gráficos.
-- **Ajustes:** color, modo claro u oscuro, instalación y cierre de sesión.
+- **Ajustes:** apariencia, instalar o desinstalar la app, privacidad, contraseña y cierre de sesión.
+- Al abrirla muestra el aviso de cookies y, después, sugiere instalarla (se puede posponer 14 días).
 - Para entrar por primera vez se necesita conexión; quien ya entró puede registrar sin ella.
   Cerrar sesión borra la copia del dispositivo, incluidos los envíos pendientes.
 
