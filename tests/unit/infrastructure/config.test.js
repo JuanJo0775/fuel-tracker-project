@@ -19,6 +19,8 @@ describe('readConfig', () => {
     ['falta la clave', env(undefined)],
     ['la clave es secreta', env('sb_secret_demo')],
     ['la clave es service_role', env(jwt('service_role'))],
+    ['la clave es otra cosa, como una contraseña', env('no-es-una-clave')],
+    ['la clave es un JWT sin rol anónimo', env(jwt('authenticated'))],
   ])('falla si %s', (_, values) => {
     expect(() => readConfig(values)).toThrow(ConfigError);
   });
