@@ -16,7 +16,7 @@ jobs:
       - name: Consultar la base
         env:
           URL: ${{ vars.VITE_SUPABASE_URL }}
-          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           answer=$(curl --silent --show-error --fail-with-body --retry 3 --max-time 30 \
             -X POST "${URL%/}/rest/v1/rpc/keepalive" \

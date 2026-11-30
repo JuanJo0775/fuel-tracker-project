@@ -40,8 +40,8 @@ npm run preview
 ## Variables de entorno
 
 Copia `.env.example` a `.env`. Las variables `VITE_*` quedan visibles en el navegador: usa solo la
-clave publicable. Para el despliegue, las dos se definen como variables del repositorio en GitHub
-(Settings → Secrets and variables → Actions → Variables).
+clave publicable. Para el despliegue, en GitHub se definen la URL como variable y la clave publicable como secreto (así no aparece en los registros)
+(Settings → Secrets and variables → Actions).
 
 ## Supabase y migraciones
 
