@@ -1,0 +1,83 @@
+:root,
+[data-modo='oscuro'] {
+  --fondo: #141d26;
+  --panel: #1f2c3a;
+  --linea: #34475b;
+  --tinta: #f4f6f8;
+  --suave: #a9b8c8;
+  --barra: #0d141b;
+  color-scheme: dark;
+}
+
+[data-modo='claro'] {
+  --fondo: #f2f4f8;
+  --panel: #ffffff;
+  --linea: #d3dae5;
+  --tinta: #141d26;
+  --suave: #50607a;
+  --barra: #ffffff;
+  color-scheme: light;
+}
+
+:root,
+[data-color='azul'][data-modo='oscuro'] {
+  --acento: #5aa4ff;
+  --sobre-acento: #04152e;
+  --alerta: #ff8b76;
+}
+[data-color='turquesa'][data-modo='oscuro'] {
+  --acento: #2bd4c4;
+  --sobre-acento: #022421;
+  --alerta: #ff8b76;
+}
+[data-color='verde'][data-modo='oscuro'] {
+  --acento: #46d97f;
+  --sobre-acento: #032412;
+  --alerta: #ff8b76;
+}
+[data-color='violeta'][data-modo='oscuro'] {
+  --acento: #ab90ff;
+  --sobre-acento: #170a38;
+  --alerta: #ff8b9d;
+}
+[data-color='magenta'][data-modo='oscuro'] {
+  --acento: #ff77b3;
+  --sobre-acento: #35051a;
+  --alerta: #ffa38f;
+}
+[data-color='rojo'][data-modo='oscuro'] {
+  --acento: #ff6b70;
+  --sobre-acento: #2e0407;
+  --alerta: #c9adff;
+}
+
+[data-color='azul'][data-modo='claro'] {
+  --acento: #1a58b8;
+  --sobre-acento: #ffffff;
+  --alerta: #b3261e;
+}
+[data-color='turquesa'][data-modo='claro'] {
+  --acento: #086b63;
+  --sobre-acento: #ffffff;
+  --alerta: #b3261e;
+}
+[data-color='verde'][data-modo='claro'] {
+  --acento: #106a34;
+  --sobre-acento: #ffffff;
+  --alerta: #b3261e;
+}
+[data-color='violeta'][data-modo='claro'] {
+  --acento: #5a38cc;
+  --sobre-acento: #ffffff;
+  --alerta: #b3261e;
+}
+[data-color='magenta'][data-modo='claro'] {
+  --acento: #ad2263;
+  --sobre-acento: #ffffff;
+  --alerta: #b3261e;
+}
+[data-color='rojo'][data-modo='claro'] {
+  --acento: #ad1b28;
+  --sobre-acento: #ffffff;
+  --alerta: #6233b5;
+}

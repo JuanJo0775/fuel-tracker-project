@@ -1,0 +1,168 @@
+// Decide qué se envía y cuándo. El repositorio y la copia local se reciben desde fuera.
+export function createTankingService({
+  repository,
+  store,
+  userId,
+  now = () => new Date().toISOString(),
+}) {
+  let state = { phase: 'cargando', history: [], pending: [], stale: false, needsSession: false };
+  const listeners = new Set();
+  let running = null;
+  let requested = false;
+  let sending = null;
+  let closed = false;
+
+  function publish(changes) {
+    state = { ...state, ...changes };
+    listeners.forEach((listener) => listener(state));
+  }
+
+  // La copia local es una comodidad: si falla, la operación en el servidor sigue siendo válida.
+  async function local(operation, fallback = null) {
+    try {
+      return await operation();
+    } catch (error) {
+      console.warn('No se pudo usar la copia local', error);
+      return fallback;
+    }
+  }
+
+  async function refreshPending() {
+    publish({ pending: await local(() => store.listPending(userId), state.pending) });
+  }
+
+  async function setHistory(history, changes = {}) {
+    publish({ history, ...changes });
+    await local(() => store.saveHistory(userId, history));
+  }
+
+  const without = (id) => state.history.filter((tanking) => tanking.id !== id);
+
+  async function accept(tanking) {
+    if (closed) return;
+    await setHistory([...without(tanking.id), tanking], { needsSession: false });
+    await store.deletePending(userId, tanking.id);
+    await refreshPending();
+  }
+
+  async function drain() {
+    while (!closed) {
+      const items = await store.listPending(userId);
+      const item = items.find((candidate) => candidate.status === 'pendiente');
+      if (!item) return;
+      sending = item.id;
+      try {
+        await accept(await repository.insert(item.tanking, userId));
+      } catch (error) {
+        if (error.code === 'duplicado') {
+          await accept(item.tanking); // Ya había llegado; se perdió la respuesta.
+        } else if (error.code === 'rechazado') {
+          await store.putPending(userId, { ...item, status: 'atencion', reason: error.code });
+          await refreshPending();
+        } else {
+          if (error.code === 'sesion') publish({ needsSession: true });
+          requested = false;
+          return;
+        }
+      } finally {
+        sending = null;
+      }
+    }
+  }
+
+  function sync() {
+    requested = true;
+    running ??= (async () => {
+      try {
+        while (requested) {
+          requested = false;
+          await drain();
+        }
+      } catch (error) {
+        console.warn('No se pudo sincronizar', error);
+      } finally {
+        running = null;
+      }
+    })();
+    return running;
+  }
+
+  async function pendingItem(id) {
+    if (sending === id) throw Object.assign(new Error('enviando'), { code: 'enviando' });
+    return (await store.listPending(userId)).find((item) => item.id === id);
+  }
+
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      listener(state);
+      return () => listeners.delete(listener);
+    },
+
+    async load() {
+      await refreshPending();
+      const copy = await local(() => store.readHistory(userId));
+      if (copy && state.phase !== 'listo') publish({ history: copy, phase: 'listo', stale: true });
+      try {
+        const history = await repository.list();
+        if (!closed) {
+          await setHistory(history, { phase: 'listo', stale: false, needsSession: false });
+        }
+      } catch (error) {
+        publish({
+          phase: copy || state.phase === 'listo' ? 'listo' : 'error',
+          stale: true,
+          needsSession: error.code === 'sesion',
+        });
+      }
+    },
+
+    sync,
+
+    // Solo se da por guardado lo que está en la cola o confirmado por el servidor.
+    async register(value) {
+      const queuedAt = now();
+      const tanking = { ...value, createdAt: queuedAt };
+      await store.putPending(userId, { tanking, status: 'pendiente', queuedAt });
+      await refreshPending();
+      await sync();
+      return state.pending.find((item) => item.id === value.id)?.status ?? 'enviado';
+    },
+
+    async correct(id, values) {
+      const item = await pendingItem(id);
+      if (!item) return;
+      const tanking = { ...item.tanking, ...values, id };
+      await store.putPending(userId, { tanking, status: 'pendiente', queuedAt: item.queuedAt });
+      await refreshPending();
+      await sync();
+    },
+
+    async discard(id) {
+      await pendingItem(id);
+      await store.deletePending(userId, id);
+      await refreshPending();
+    },
+
+    async update(id, values) {
+      const saved = await repository.update(id, values);
+      await setHistory([...without(id), saved]);
+    },
+
+    async remove(id) {
+      await repository.remove(id);
+      await setHistory(without(id));
+    },
+
+    async clear() {
+      closed = true;
+      await running;
+      try {
+        await store.clearUser(userId);
+        publish({ history: [], pending: [] });
+      } finally {
+        closed = false;
+      }
+    },
+  };
+}

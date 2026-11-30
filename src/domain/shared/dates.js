@@ -11,8 +11,15 @@ export function isValidDate(text) {
 }
 
 export function todayInBogota(now = new Date()) {
-  // El formato en-CA produce YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now);
+  // Se arma por partes: el orden de un formato regional puede cambiar entre navegadores.
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const part = (type) => parts.find((p) => p.type === type).value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
 export const daysBetween = (from, to) => Math.round((toUtc(to) - toUtc(from)) / DAY_MS);

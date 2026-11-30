@@ -1,11 +1,12 @@
 import { vi } from 'vitest';
 
 export function fakeRepository(status) {
-  let state = { status, session: null };
+  const sessionFor = (next) => (next === 'con-sesion' ? { user: { id: 'u1' } } : null);
+  let state = { status, session: sessionFor(status) };
   const listeners = new Set();
   return {
     set(next) {
-      state = { status: next, session: null };
+      state = { status: next, session: sessionFor(next) };
       listeners.forEach((listener) => listener(state));
     },
     subscribe(listener) {
