@@ -1,0 +1,25 @@
+# >>> harness (managed by harness init)
+.harness/profile.json
+.harness/verify.json
+.harness/task.md
+.harness/proposals/
+.harness/handoffs/
+.harness/review.diff
+# <<< harness
+
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.csv
+!tests/fixtures/*.csv
+
+# El harness es una herramienta local: no se versiona
+.harness/
+.claude/
+.opencode/
+opencode.json
+AGENTS.md
+CLAUDE.md
