@@ -107,6 +107,12 @@ describe('avisos antes de guardar', () => {
     expect(warn('2026-01-10', 9000)).toEqual(['mayor-que-siguiente', 'salto-grande']);
   });
 
+  test('un registro sin fecha de creación se considera el último', () => {
+    const same = [tanking('2026-01-01', 1000)];
+    const candidate = { date: '2026-01-01', odometer: 1000, createdAt: undefined };
+    expect(consistencyWarnings(candidate, same)).toEqual([]);
+  });
+
   test('al editar no se compara consigo mismo', () => {
     const edited = { ...others[1], odometer: 1700 };
     expect(consistencyWarnings(edited, others)).toEqual([]);

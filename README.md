@@ -2,12 +2,27 @@
 
 Aplicación web personal para registrar tanqueos y consultar gasto de combustible y kilometraje.
 
-Estado: fase 2 (acceso y base de datos). Todavía no registra tanqueos. Diseño en `docs/superpowers/specs/`.
+Estado: registro e historial de tanqueos, también sin conexión. Se instala como app. Faltan las estadísticas y la
+importación. Diseño en `docs/superpowers/specs/`.
 
 ## Tecnologías
 
 React, Vite, Tailwind CSS, React Router, Supabase, Vitest, React Testing Library, ESLint y
 Prettier.
+
+## Uso
+
+- **Registrar:** kilometraje, valor y fecha. Sin conexión queda «por enviar» y se envía solo.
+- **Historial:** filtros, edición y borrado (requieren conexión).
+- **Apariencia:** color y modo claro u oscuro, desde el Resumen.
+- Para entrar por primera vez se necesita conexión; quien ya entró puede registrar sin ella.
+  Cerrar sesión borra la copia del dispositivo, incluidos los envíos pendientes.
+
+### Instalar y usar sin conexión
+
+La app se puede instalar desde el navegador (en iPhone: Compartir → «Añadir a pantalla de inicio»).
+Tras abrirla una vez con conexión, sus archivos quedan guardados y abre sin señal. Cuando hay una
+versión nueva, lo avisa y se actualiza al pulsar «Actualizar».
 
 ## Requisitos
 

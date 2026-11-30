@@ -30,6 +30,7 @@ describe('validación de un tanqueo', () => {
   test.each([
     ['date', '2026-02-29', 'La fecha no existe. Revísala.'],
     ['date', '2026-05-11', 'La fecha no puede ser futura.'],
+    ['date', '0226-05-01', 'Revisa el año de la fecha.'],
     ['odometer', '-1', 'Usa solo números enteros, por ejemplo 29390.'],
     ['odometer', '12,5', 'Usa solo números enteros, por ejemplo 29390.'],
     ['odometer', 'abc', 'Usa solo números enteros, por ejemplo 29390.'],

@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
         onChange={(event) => setEmail(event.target.value)}
       />
       {sent && (
-        <p role="status" className="text-sm text-green-800">
+        <p role="status" className="text-acento">
           Si el correo está registrado, recibirás un enlace. Ábrelo en este mismo navegador.
         </p>
       )}

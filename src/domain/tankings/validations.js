@@ -1,6 +1,7 @@
 import { isValidDate } from '../shared/dates.js';
 import { parseAmount } from '../shared/money.js';
 
+const MIN_DATE = '2000-01-01'; // Antes de esto es un error de tecleo.
 // Límite de la columna numeric(12,2).
 const MAX_AMOUNT_CENTS = 999_999_999_999;
 const WHOLE_NUMBER = /^(\d+|\d{1,3}(\.\d{3})+)$/;
@@ -8,6 +9,7 @@ const WHOLE_NUMBER = /^(\d+|\d{1,3}(\.\d{3})+)$/;
 function checkDate(text, today) {
   if (!text) return { error: 'Escribe la fecha del tanqueo.' };
   if (!isValidDate(text)) return { error: 'La fecha no existe. Revísala.' };
+  if (text < MIN_DATE) return { error: 'Revisa el año de la fecha.' };
   if (text > today) return { error: 'La fecha no puede ser futura.' };
   return { value: text };
 }

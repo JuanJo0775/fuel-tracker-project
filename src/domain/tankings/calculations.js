@@ -41,7 +41,7 @@ export function withIntervals(list) {
 // Avisos que no bloquean: el usuario decide si el dato es correcto.
 export function consistencyWarnings(candidate, others) {
   // Un registro nuevo se considera el último de los creados.
-  const entry = { createdAt: '￿', ...candidate };
+  const entry = { ...candidate, createdAt: candidate.createdAt ?? '￿' };
   const sorted = sortTankings([...others.filter((other) => other.id !== entry.id), entry]);
   const index = sorted.indexOf(entry);
   const previous = sorted[index - 1];

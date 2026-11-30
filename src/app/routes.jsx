@@ -1,12 +1,16 @@
 import { Navigate, Route, Routes } from 'react-router';
+import AppShell from '../components/layout/AppShell.jsx';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage.jsx';
 import LoginPage from '../features/auth/LoginPage.jsx';
 import NewPasswordPage from '../features/auth/NewPasswordPage.jsx';
 import RequireAuth from '../features/auth/RequireAuth.jsx';
 import { useAuth } from '../features/auth/useAuth.js';
-import HomePage from './HomePage.jsx';
+import SummaryPage from '../features/dashboard/SummaryPage.jsx';
+import HistoryPage from '../features/history/HistoryPage.jsx';
+import RegisterPage from '../features/tankings/RegisterPage.jsx';
+import TankingsProvider from '../features/tankings/TankingsProvider.jsx';
 
-export default function AppRoutes() {
+export default function AppRoutes({ createTankings }) {
   const { status } = useAuth();
 
   if (status === 'cargando') return <p className="p-4">Cargando…</p>;
@@ -18,8 +22,18 @@ export default function AppRoutes() {
       <Route path="/entrar" element={publicOnly(<LoginPage />)} />
       <Route path="/recuperar" element={publicOnly(<ForgotPasswordPage />)} />
       <Route element={<RequireAuth />}>
-        <Route path="/" element={<HomePage />} />
         <Route path="/nueva-clave" element={<NewPasswordPage />} />
+        <Route
+          element={
+            <TankingsProvider createTankings={createTankings}>
+              <AppShell />
+            </TankingsProvider>
+          }
+        >
+          <Route path="/" element={<SummaryPage />} />
+          <Route path="/registrar" element={<RegisterPage />} />
+          <Route path="/historial" element={<HistoryPage />} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

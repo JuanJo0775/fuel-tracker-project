@@ -8,7 +8,7 @@ import { useSubmit } from './useSubmit.js';
 const MIN_LENGTH = 8;
 
 export default function NewPasswordPage() {
-  const { repository } = useAuth();
+  const { repository, status } = useAuth();
   const { pending, error, submit } = useSubmit();
   const [password, setPassword] = useState('');
   const [repeated, setRepeated] = useState('');
@@ -34,6 +34,17 @@ export default function NewPasswordPage() {
       pending={pending}
       error={error}
       onSubmit={handleSubmit}
+      secondary={
+        status === 'recuperacion' && (
+          <button
+            type="button"
+            className="btn btn-secundario w-full"
+            onClick={() => submit(() => repository.signOut())}
+          >
+            Cerrar sesión
+          </button>
+        )
+      }
     >
       <Field
         label="Nueva contraseña"
@@ -52,7 +63,7 @@ export default function NewPasswordPage() {
         onChange={(event) => setRepeated(event.target.value)}
       />
       {saved && (
-        <p role="status" className="text-sm text-green-800">
+        <p role="status" className="text-acento">
           Contraseña actualizada.{' '}
           <Link to="/" className="underline">
             Ir al inicio

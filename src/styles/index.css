@@ -1,1 +1,40 @@
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-700.css';
 @import 'tailwindcss';
+@import './theme.css';
+@import './components.css';
+
+@theme inline {
+  --font-sans: 'Barlow Semi Condensed', system-ui, sans-serif;
+  --color-fondo: var(--fondo);
+  --color-panel: var(--panel);
+  --color-linea: var(--linea);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-barra: var(--barra);
+  --color-acento: var(--acento);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-alerta: var(--alerta);
+}
+
+@layer base {
+  body {
+    background: var(--fondo);
+    color: var(--tinta);
+    font-weight: 500;
+    font-size: 1.0625rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
