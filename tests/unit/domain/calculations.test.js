@@ -28,7 +28,7 @@ describe('intervalos', () => {
     expect(summary([tanking('2026-01-01', 100)])).toEqual([['primero', null]]);
   });
 
-  test('excluye la disminución y mide el siguiente desde el registro anterior', () => {
+  test('excluye la disminución y también el intervalo siguiente', () => {
     const list = [
       tanking('2026-01-01', 20000),
       tanking('2026-01-05', 2050),
@@ -38,10 +38,25 @@ describe('intervalos', () => {
     expect(summary(list)).toEqual([
       ['primero', null],
       ['invalido', null],
-      ['valido', 18350],
+      ['excluido', null],
     ]);
     expect(result[2].bigJump).toBe(true);
     expect(result[2].previousDate).toBe('2026-01-05');
+  });
+
+  test('un kilometraje mal digitado no infla los kilómetros posteriores', () => {
+    const list = [
+      tanking('2026-01-01', 29390),
+      tanking('2026-01-05', 29039),
+      tanking('2026-01-09', 29700),
+      tanking('2026-01-12', 29900),
+    ];
+    expect(summary(list)).toEqual([
+      ['primero', null],
+      ['invalido', null],
+      ['excluido', null],
+      ['valido', 200],
+    ]);
   });
 
   test('el mismo kilometraje es un intervalo válido de 0 km', () => {

@@ -10,24 +10,32 @@ const compareTankings = (a, b) =>
 
 export const sortTankings = (list) => [...list].sort(compareTankings);
 
+// Tras una disminución no se sabe cuál de los dos datos está mal: el intervalo siguiente
+// también se excluye hasta que se corrija, para no mostrar kilómetros inflados.
 function interval(previous, current) {
   if (!previous) return { distanceKm: null, interval: 'primero', bigJump: false };
   const distance = current.odometer - previous.odometer;
   if (distance < 0) return { distanceKm: null, interval: 'invalido', bigJump: false };
-  return { distanceKm: distance, interval: 'valido', bigJump: distance > BIG_JUMP_KM };
+  const bigJump = distance > BIG_JUMP_KM;
+  if (previous.interval === 'invalido') {
+    return { distanceKm: null, interval: 'excluido', bigJump };
+  }
+  return { distanceKm: distance, interval: 'valido', bigJump };
 }
 
 export function withIntervals(list) {
   const sorted = sortTankings(list);
-  return sorted.map((tanking, index) => {
-    const previous = sorted[index - 1];
-    return {
+  const result = [];
+  sorted.forEach((tanking, index) => {
+    const previous = result[index - 1];
+    result.push({
       ...tanking,
       ...interval(previous, tanking),
       sameDate: [previous, sorted[index + 1]].some((other) => other?.date === tanking.date),
       previousDate: previous?.date ?? null,
-    };
+    });
   });
+  return result;
 }
 
 // Avisos que no bloquean: el usuario decide si el dato es correcto.

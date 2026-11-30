@@ -42,17 +42,17 @@ describe('resumen histórico', () => {
   });
 
   test('calcula los indicadores con los intervalos válidos', () => {
-    // Intervalos válidos: 400, 600, 300 y 2.500 km (del registro erróneo al siguiente).
+    // Intervalos válidos: 400, 600 y 300 km. El erróneo y el siguiente se excluyen.
     expect(summarize(history)).toEqual({
       count: 6,
       totalCents: 50000000,
       firstOdometer: 1000,
       lastOdometer: 2600,
-      distanceKm: 3800,
+      distanceKm: 1300,
       avgPerTankingCents: 8333333,
       avgMonthlyCents: 16666667,
-      avgMonthlyKm: 3800 / 3,
-      costPerKmCents: 35000000 / 3800,
+      avgMonthlyKm: 650,
+      costPerKmCents: 27000000 / 1300,
     });
   });
 
@@ -90,9 +90,9 @@ describe('análisis mensual', () => {
         count: 1,
         totalCents: 8000000,
         avgPerTankingCents: 8000000,
-        distanceKm: 2500,
-        costPerKmCents: 3200,
-        kmPerDay: 2500 / 13,
+        distanceKm: null,
+        costPerKmCents: null,
+        kmPerDay: null,
       },
     ]);
   });

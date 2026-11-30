@@ -14,7 +14,7 @@ Un único usuario, el dueño. Necesita registrar en pocos pasos y confiar en las
 - No inventar ni modificar datos introducidos por el usuario.
 - Ausencia de datos no es cero: un indicador sin datos suficientes no se muestra.
 - El gasto por km es una estimación y se presenta como tal. No se calculan km por litro.
-- Los intervalos en los que el kilometraje disminuye se excluyen de los cálculos.
+- Se excluyen de los cálculos el intervalo en que el kilometraje disminuye y el siguiente.
 - Dinero en centavos enteros dentro del dominio.
 - Fechas de calendario `YYYY-MM-DD`; «hoy» se calcula en `America/Bogota`.
 - RLS siempre activo; sin acceso anónimo a los registros.
