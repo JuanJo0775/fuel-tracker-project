@@ -17,6 +17,13 @@ export default defineConfig({
         description: 'Control de combustible y kilometraje.',
         lang: 'es',
         display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
+        id: '/fuel-tracker-project/',
+        prefer_related_applications: false,
+        shortcuts: [
+          { name: 'Registrar tanqueo', url: '/fuel-tracker-project/#/registrar' },
+          { name: 'Historial', url: '/fuel-tracker-project/#/historial' },
+        ],
         background_color: '#141d26',
         theme_color: '#141d26',
         icons: [

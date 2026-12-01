@@ -31,7 +31,7 @@ function buildApp() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {buildApp()}
     <UpdatePrompt useRegister={useRegisterSW} />
+    {buildApp()}
   </StrictMode>,
 );

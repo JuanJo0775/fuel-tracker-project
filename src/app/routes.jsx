@@ -6,7 +6,10 @@ import NewPasswordPage from '../features/auth/NewPasswordPage.jsx';
 import RequireAuth from '../features/auth/RequireAuth.jsx';
 import { useAuth } from '../features/auth/useAuth.js';
 import SummaryPage from '../features/dashboard/SummaryPage.jsx';
+import PrivacyPage from '../features/legal/PrivacyPage.jsx';
+import AppGuidePage from '../features/pwa/AppGuidePage.jsx';
 import HistoryPage from '../features/history/HistoryPage.jsx';
+import SettingsPage from '../features/settings/SettingsPage.jsx';
 import RegisterPage from '../features/tankings/RegisterPage.jsx';
 import TankingsProvider from '../features/tankings/TankingsProvider.jsx';
 
@@ -20,6 +23,7 @@ export default function AppRoutes({ createTankings }) {
   return (
     <Routes>
       <Route path="/entrar" element={publicOnly(<LoginPage />)} />
+      <Route path="/privacidad" element={<PrivacyPage />} />
       <Route path="/recuperar" element={publicOnly(<ForgotPasswordPage />)} />
       <Route element={<RequireAuth />}>
         <Route path="/nueva-clave" element={<NewPasswordPage />} />
@@ -33,6 +37,8 @@ export default function AppRoutes({ createTankings }) {
           <Route path="/" element={<SummaryPage />} />
           <Route path="/registrar" element={<RegisterPage />} />
           <Route path="/historial" element={<HistoryPage />} />
+          <Route path="/ajustes" element={<SettingsPage />} />
+          <Route path="/ajustes/app" element={<AppGuidePage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

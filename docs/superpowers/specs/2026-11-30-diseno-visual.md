@@ -24,7 +24,8 @@ instalado (oscuro y azul). La aguja del medidor es un icono normal de la interfa
 - Modo: automático (inicial, sigue el del teléfono), claro u oscuro.
 - Las alertas usan rojo; con el color rojo, lila.
 - Contraste de texto de al menos 4,5:1 en las doce combinaciones.
-- Se cambia en «Apariencia», desde la cabecera del Resumen, y se aplica al instante.
+- Se cambia en «Ajustes» (icono de engranaje), junto con instalar y cerrar sesión, y se aplica al
+  instante.
 - Se guarda en el dispositivo (`localStorage`): es una preferencia, no un dato (SDD RNF-01).
 
 ## Web en computador
