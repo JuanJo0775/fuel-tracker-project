@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import Select from '../../components/ui/Select.jsx';
 import { monthOf, previousMonth, todayInBogota } from '../../domain/shared/dates.js';
 import { monthlyStats, summarize } from '../../domain/tankings/statistics.js';
 import { formatCop, formatKm, monthName } from '../../lib/formatters.js';
@@ -48,21 +49,17 @@ function Statistics({ history }) {
       </div>
       <div className="grid gap-4 min-[900px]:grid-cols-2">
         <Section id="mensual" title="Análisis mensual">
-          <label className="mt-2 block text-sm text-suave">
-            Mes a consultar
-            <select
-              className="campo text-tinta"
+          <div className="mt-2">
+            <Select
+              label="Mes a consultar"
               value={selected}
-              onChange={(event) => setSelected(event.target.value)}
-            >
-              {options.map((month) => (
-                <option key={month} value={month}>
-                  {monthName(month)}
-                  {month === current ? ', en curso' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setSelected}
+              options={options.map((month) => ({
+                value: month,
+                label: `${monthName(month)}${month === current ? ', en curso' : ''}`,
+              }))}
+            />
+          </div>
           {stats && selected === current && (
             <p className="mt-3 text-sm text-suave">
               El mes en curso todavía no termina: la comparación es con un mes completo.

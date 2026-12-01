@@ -37,3 +37,21 @@ export function amountSeries(history) {
   }
   return { dates, amounts };
 }
+
+const MONTHS_PER_CHART = ['6', '12'];
+
+// Con más meses las barras dejan de leerse: se mira por ventanas de máximo un año.
+export function periodOptions(months) {
+  if (months.length === 0) return [];
+  const years = [...new Set(months.map((m) => m.slice(0, 4)))].reverse();
+  return [
+    ...MONTHS_PER_CHART.map((n) => ({ value: n, label: `${n} meses más recientes` })),
+    ...years.map((year) => ({ value: year, label: `Año ${year}` })),
+  ];
+}
+
+export function inPeriod(months, period) {
+  if (!MONTHS_PER_CHART.includes(period)) return (month) => month.startsWith(period);
+  const first = months.slice(-Number(period))[0];
+  return (month) => month >= first;
+}

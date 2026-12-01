@@ -79,6 +79,25 @@
     }
   }
 
+  /* Lista de un selector. */
+  .lista {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 20;
+    max-height: 18rem;
+    margin-top: 0.35rem;
+    overflow-y: auto;
+    border: 1px solid var(--acento);
+    border-radius: 0.75rem;
+    background: var(--panel);
+    box-shadow: 0 16px 36px -14px #000a;
+    padding: 0.3rem;
+    color: var(--tinta);
+    font-size: 1.125rem;
+  }
+
   /* Odómetro: el campo real queda encima de los rodillos, transparente. */
   .odometro {
     position: relative;
