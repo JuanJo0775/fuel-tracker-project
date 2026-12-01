@@ -18,6 +18,11 @@ Monograma «FT»: la F con trazo del color del texto y la T en el color elegido,
 punto de recorrido, junto a «Fuel Tracker». Se usa en el acceso, en la navegación lateral y como icono
 instalado (oscuro y azul). La aguja del medidor es un icono normal de la interfaz (kilometraje).
 
+## Icono según el color
+
+El icono de la pestaña sigue el color. El instalado toma el color elegido al instalar y se cambia
+reinstalando (decisión del usuario).
+
 ## Personalización
 
 - Color principal: azul (inicial), turquesa, verde, violeta, magenta o rojo. Sin amarillo.

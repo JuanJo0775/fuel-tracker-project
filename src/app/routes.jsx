@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import AppShell from '../components/layout/AppShell.jsx';
+import { LoadingScreen } from '../components/ui/Loading.jsx';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage.jsx';
 import LoginPage from '../features/auth/LoginPage.jsx';
 import NewPasswordPage from '../features/auth/NewPasswordPage.jsx';
@@ -17,7 +18,7 @@ import TankingsProvider from '../features/tankings/TankingsProvider.jsx';
 export default function AppRoutes({ createTankings }) {
   const { status } = useAuth();
 
-  if (status === 'cargando') return <p className="p-4">Cargando…</p>;
+  if (status === 'cargando') return <LoadingScreen />;
 
   const publicOnly = (page) => (status === 'sin-sesion' ? page : <Navigate to="/" replace />);
 

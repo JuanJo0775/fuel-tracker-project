@@ -29,6 +29,8 @@ La app se puede instalar desde el navegador (en iPhone: Compartir → «Añadir 
 Tras abrirla una vez con conexión, sus archivos quedan guardados y abre sin señal. Cuando hay una
 versión nueva, lo avisa y se actualiza al pulsar «Actualizar».
 
+El icono instalado toma el color que tengas elegido al instalar; para cambiarlo, reinstala.
+
 ## Requisitos
 
 Node 24 o posterior y npm.

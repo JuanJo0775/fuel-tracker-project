@@ -11,9 +11,84 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Fuel Tracker" />
     <title>Fuel Tracker</title>
+    <style>
+      #arranque {
+        display: flex;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+      }
+      html {
+        background: #141d26;
+        --a: #5aa4ff;
+        --t: #f4f6f8;
+      }
+      html.claro {
+        background: #f2f4f8;
+        --t: #141d26;
+      }
+      #arranque svg {
+        width: 6rem;
+        height: 6rem;
+        animation: latido 1.6s ease-in-out infinite;
+      }
+      @keyframes latido {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #arranque svg {
+          animation: none;
+        }
+      }
+    </style>
+    <script>
+      try {
+        var p = JSON.parse(localStorage.getItem('fuel-tracker:apariencia')) || {};
+        var oscuro =
+          p.mode === 'oscuro' ||
+          (p.mode !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var claro = {
+          azul: '#1a58b8',
+          turquesa: '#086b63',
+          verde: '#106a34',
+          violeta: '#5a38cc',
+          magenta: '#ad2263',
+          rojo: '#ad1b28',
+        };
+        var noche = {
+          azul: '#5aa4ff',
+          turquesa: '#2bd4c4',
+          verde: '#46d97f',
+          violeta: '#ab90ff',
+          magenta: '#ff77b3',
+          rojo: '#ff6b70',
+        };
+        var r = document.documentElement;
+        r.dataset.color = noche[p.color] ? p.color : 'azul';
+        r.dataset.modo = oscuro ? 'oscuro' : 'claro';
+        if (!oscuro) r.classList.add('claro');
+        r.style.setProperty('--a', (oscuro ? noche : claro)[r.dataset.color]);
+      } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="arranque" role="status" aria-label="Cargando Fuel Tracker">
+        <svg
+          viewBox="0 0 100 100"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M16 86V16h46M16 48h24" style="stroke: var(--t)" stroke-width="13" />
+          <path d="M50 40h36M68 40v36" style="stroke: var(--a)" stroke-width="13" />
+          <circle cx="68" cy="86" r="10" style="stroke: var(--a)" stroke-width="7" />
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
