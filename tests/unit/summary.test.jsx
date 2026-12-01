@@ -1,7 +1,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '../../src/app/App.jsx';
-import { amountSeries, monthSeries } from '../../src/features/analytics/series.js';
+import {
+  amountSeries,
+  inPeriod,
+  monthSeries,
+  periodOptions,
+} from '../../src/features/analytics/series.js';
 import { monthlyStats } from '../../src/domain/tankings/statistics.js';
 import { todayInBogota } from '../../src/domain/shared/dates.js';
 import { tanking } from './domain/tanking.js';
@@ -12,9 +17,9 @@ import { fail, fakeTankings } from './fakeTankings.js';
 // jsdom no dibuja: se comprueban los datos que recibe cada gráfico.
 const chart = vi.hoisted(() => ({ broken: false }));
 vi.mock('../../src/features/analytics/ChartCanvas.jsx', () => ({
-  default: ({ label }) => {
+  default: ({ label, labels }) => {
     if (chart.broken) throw new Error('no cargó el gráfico');
-    return <div role="img" aria-label={label} />;
+    return <div role="img" aria-label={label} data-labels={labels.join('|')} />;
   },
 }));
 
@@ -154,5 +159,44 @@ describe('cifras que no engañan', () => {
     expect(screen.getByRole('button', { name: 'Recargar' })).toBeInTheDocument();
     expect(stat('Histórico', 'Gasto total')).toBe('$ 445.000');
     chart.broken = false;
+  });
+});
+
+describe('gráficas con mucho historial', () => {
+  // Dos tanqueos al mes durante 2025 y 2026.
+  const long = Array.from({ length: 48 }, (_, n) => {
+    const month = String((Math.floor(n / 2) % 12) + 1).padStart(2, '0');
+    const year = n < 24 ? 2025 : 2026;
+    return pay(`${year}-${month}-${n % 2 ? '20' : '05'}`, 1000 + n * 100, 1000);
+  });
+  const months = monthSeries(monthlyStats(long)).months;
+  const points = (name) => screen.getByRole('img', { name }).dataset.labels.split('|');
+
+  test('ofrece periodos que nunca pasan de doce meses', () => {
+    expect(periodOptions(months).map((o) => o.value)).toEqual(['6', '12', '2026', '2025']);
+    for (const { value } of periodOptions(months)) {
+      expect(months.filter(inPeriod(months, value)).length).toBeLessThanOrEqual(12);
+    }
+    expect(months.filter(inPeriod(months, '6'))).toEqual(months.slice(-6));
+    expect(months.filter(inPeriod(months, '2025'))).toEqual(months.slice(0, 12));
+    expect(periodOptions([])).toEqual([]);
+  });
+
+  test('muestra los seis meses más recientes y deja cambiar de periodo', async () => {
+    await open(long);
+    await screen.findByRole('img', { name: 'Gasto por mes' });
+    expect(points('Gasto por mes')).toHaveLength(6);
+    expect(points('Kilómetros por mes')).toHaveLength(6);
+    expect(points('Valor de cada tanqueo')).toHaveLength(12);
+    await chooseOption('Periodo de las gráficas', 'Año 2025');
+    expect(points('Gasto por mes')).toHaveLength(12);
+    expect(points('Valor de cada tanqueo')[0]).toBe('05/01/2025');
+  });
+
+  test('la tabla sigue teniendo todo el historial', async () => {
+    await open(long);
+    await screen.findByRole('img', { name: 'Gasto por mes' });
+    await act(async () => fireEvent.click(screen.getByText('Ver los datos en tabla')));
+    expect(screen.getAllByRole('row')).toHaveLength(25);
   });
 });
