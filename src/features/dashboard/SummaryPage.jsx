@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { ChartsSkeleton, SummarySkeleton } from '../../components/ui/Loading.jsx';
 import Select from '../../components/ui/Select.jsx';
 import { monthOf, previousMonth, todayInBogota } from '../../domain/shared/dates.js';
 import { monthlyStats, summarize } from '../../domain/tankings/statistics.js';
@@ -78,7 +79,7 @@ function Statistics({ history }) {
         </Section>
       </div>
       <ChartsBoundary>
-        <Suspense fallback={<p>Cargando gráficos…</p>}>
+        <Suspense fallback={<ChartsSkeleton />}>
           <Charts history={history} months={months} />
         </Suspense>
       </ChartsBoundary>
@@ -91,7 +92,7 @@ export default function SummaryPage() {
 
   function content() {
     if (history.length > 0) return <Statistics history={history} />;
-    if (phase === 'cargando') return <p>Cargando tus datos…</p>;
+    if (phase === 'cargando') return <SummarySkeleton />;
     if (phase === 'error') {
       return (
         <div role="alert">

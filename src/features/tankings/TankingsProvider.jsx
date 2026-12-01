@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { LoadingScreen } from '../../components/ui/Loading.jsx';
 import { useAuth } from '../auth/useAuth.js';
 import { useOnline } from './useOnline.js';
 import { TankingsContext } from './useTankings.js';
@@ -34,7 +35,7 @@ export default function TankingsProvider({ createTankings, children }) {
     return () => clearInterval(timer);
   }, [service, waiting]);
 
-  if (!state) return null;
+  if (!state) return <LoadingScreen />;
 
   return (
     <TankingsContext.Provider value={{ ...state, service, online }}>

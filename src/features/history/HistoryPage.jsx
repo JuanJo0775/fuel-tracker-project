@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Dialog from '../../components/ui/Dialog.jsx';
+import { HistorySkeleton } from '../../components/ui/Loading.jsx';
 import Select from '../../components/ui/Select.jsx';
 import { amountText, formatDate } from '../../lib/formatters.js';
 import ExportBar from '../import-export/ExportBar.jsx';
@@ -52,7 +53,7 @@ export default function HistoryPage() {
 
   function content() {
     if (route.length === 0) {
-      if (phase === 'cargando') return <p>Cargando tu historial…</p>;
+      if (phase === 'cargando') return <HistorySkeleton />;
       if (phase === 'error') {
         return (
           <div role="alert">
