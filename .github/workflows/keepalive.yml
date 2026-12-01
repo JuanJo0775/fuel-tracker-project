@@ -1,9 +1,10 @@
 name: Keepalive
 
-# El plan gratuito de Supabase pausa los proyectos inactivos.
+# El plan gratuito de Supabase pausa los proyectos con poca actividad en la base durante una
+# semana. Su documentación indica que unas pocas consultas al día suelen bastar, sin garantizarlo.
 on:
   schedule:
-    - cron: '17 11 */2 * *'
+    - cron: '23 2,8,14,20 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,12 +19,16 @@ jobs:
           URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          answer=$(curl --silent --show-error --fail-with-body --retry 3 --max-time 30 \
-            -X POST "${URL%/}/rest/v1/rpc/keepalive" \
-            -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{}')
-          echo "Respuesta: $answer"
-          test "$answer" = '"ok"'
+          for n in 1 2 3 4 5; do
+            answer=$(curl --silent --show-error --fail-with-body --retry 5 --retry-all-errors \
+              --max-time 30 -X POST "${URL%/}/rest/v1/rpc/keepalive" \
+              -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{}')
+            echo "Consulta $n: $answer"
+            test "$answer" = '"ok"'
+            sleep 5
+          done
       - name: Evitar que GitHub desactive la tarea
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keepalive.yml/enable"

@@ -78,7 +78,7 @@ export default function Select({ label, value, options, onChange, disabled }) {
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       >
-        <span className="truncate">{options[selected]?.label}</span>
+        <span className="min-w-0">{options[selected]?.label}</span>
         <ChevronDown
           aria-hidden="true"
           size={20}

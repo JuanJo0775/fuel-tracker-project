@@ -77,7 +77,7 @@ El enlace de recuperación debe abrirse en el mismo navegador donde se pidió.
 
 ### Pausa del plan gratuito
 
-El flujo `keepalive` consulta la base cada dos días. Supabase no garantiza que baste: si pausa el
+El flujo `keepalive` hace cinco consultas cuatro veces al día. Supabase no garantiza que baste: si pausa el
 proyecto, se reactiva desde su panel.
 
 ### Pruebas de seguridad

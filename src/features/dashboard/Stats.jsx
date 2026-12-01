@@ -8,10 +8,10 @@ export function List({ children }) {
 
 export function Stat({ name, value, children }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-2.5">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 py-2.5">
       <dt className="text-suave">{name}</dt>
-      <dd className="text-right">
-        <span className="text-xl font-bold">{value}</span>
+      <dd className="ml-auto text-right">
+        <span className="text-xl font-bold whitespace-nowrap">{value}</span>
         {children}
       </dd>
     </div>

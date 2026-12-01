@@ -10,7 +10,7 @@ const kilometres = (value) => formatKm(value);
 
 function Card({ title, children }) {
   return (
-    <figure className="rounded-2xl bg-panel p-4">
+    <figure className="min-w-0 rounded-2xl bg-panel p-4">
       <figcaption className="mb-2 text-lg font-bold">{title}</figcaption>
       {children}
     </figure>
@@ -45,7 +45,7 @@ export default function Charts({ history, months }) {
           onChange={setPeriod}
         />
       </div>
-      <div className="grid gap-4 min-[1200px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 min-[1200px]:grid-cols-2">
         <Card title="Gasto por mes">
           <ChartCanvas
             type="bar"
@@ -74,28 +74,30 @@ export default function Charts({ history, months }) {
           format={pesos}
         />
       </Card>
-      <details className="rounded-2xl bg-panel p-4">
+      <details className="min-w-0 rounded-2xl bg-panel p-4">
         <summary className="min-h-11 cursor-pointer content-center font-bold">
           Ver los datos en tabla
         </summary>
-        <table className="w-full text-right">
-          <thead>
-            <tr className="text-suave">
-              <th className="text-left font-semibold">Mes</th>
-              <th className="font-semibold">Gasto</th>
-              <th className="font-semibold">Kilómetros</th>
-            </tr>
-          </thead>
-          <tbody>
-            {all.months.map((month, index) => (
-              <tr key={month} className="border-t border-linea">
-                <th className="py-1.5 text-left font-medium">{monthName(month)}</th>
-                <td>{all.spend[index] === null ? 'Sin datos' : pesos(all.spend[index])}</td>
-                <td>{all.km[index] === null ? 'Sin datos' : formatKm(all.km[index])}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-right whitespace-nowrap">
+            <thead>
+              <tr className="text-suave">
+                <th className="text-left font-semibold">Mes</th>
+                <th className="font-semibold">Gasto</th>
+                <th className="font-semibold">Kilómetros</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {all.months.map((month, index) => (
+                <tr key={month} className="border-t border-linea">
+                  <th className="py-1.5 text-left font-medium">{monthName(month)}</th>
+                  <td>{all.spend[index] === null ? 'Sin datos' : pesos(all.spend[index])}</td>
+                  <td>{all.km[index] === null ? 'Sin datos' : formatKm(all.km[index])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </div>
   );
