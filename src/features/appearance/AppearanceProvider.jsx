@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { applyIcons } from './icons.js';
 import { readPreferences, savePreferences } from './preferences.js';
 import { AppearanceContext } from './useAppearance.js';
 
@@ -27,6 +28,7 @@ export default function AppearanceProvider({ storage = browserStorage(), childre
     const { color, mode } = preferences;
     const root = document.documentElement;
     root.dataset.color = color;
+    applyIcons(color, import.meta.env.BASE_URL);
     root.dataset.modo = mode === 'auto' ? (systemDark ? 'oscuro' : 'claro') : mode;
     document
       .querySelector('meta[name="theme-color"]')

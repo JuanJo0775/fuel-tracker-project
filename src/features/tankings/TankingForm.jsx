@@ -1,5 +1,6 @@
 import { Banknote, Calendar, Fuel } from 'lucide-react';
 import { useRef, useState } from 'react';
+import AmountField from '../../components/ui/AmountField.jsx';
 import Field from '../../components/ui/Field.jsx';
 import { isValidDate, todayInBogota } from '../../domain/shared/dates.js';
 import { consistencyWarnings, sortTankings } from '../../domain/tankings/calculations.js';
@@ -97,15 +98,13 @@ export default function TankingForm({ initial, others, onSubmit, submitLabel, se
       {isValidDate(values.date) && (
         <Segment odometer={values.odometer} date={values.date} others={neighbours} />
       )}
-      <Field
+      <AmountField
         label="Valor pagado"
         icon={Banknote}
-        inputMode="decimal"
-        autoComplete="off"
         placeholder="$"
         value={values.amount}
         error={errors.amount}
-        onChange={(event) => change('amount', event.target.value)}
+        onChange={(amount) => change('amount', amount)}
       />
       <Field
         label="Fecha"
