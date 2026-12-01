@@ -23,7 +23,7 @@ export default function AppShell() {
   );
   const registerLink = (
     <NavLink key="registrar" to="/registrar" className={register}>
-      <span className="-mt-8 grid size-14 place-items-center rounded-2xl border-4 border-barra bg-acento text-sobre-acento min-[900px]:mt-0 min-[900px]:size-auto min-[900px]:border-0">
+      <span className="-mt-[min(2rem,9vw)] grid size-[min(3.5rem,15vw)] place-items-center rounded-2xl border-4 border-barra bg-acento text-sobre-acento min-[900px]:mt-0 min-[900px]:size-auto min-[900px]:border-0">
         <Plus aria-hidden="true" strokeWidth={3} />
       </span>
       Registrar
@@ -50,7 +50,7 @@ export default function AppShell() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-linea bg-barra">
         <div className="mx-auto flex h-16 w-full max-w-[1080px] items-center gap-2 px-4 min-[1440px]:max-w-[1240px]">
-          <Brand className="mr-auto text-xl" />
+          <Brand className="mr-auto text-[min(1.25rem,6vw)] whitespace-nowrap" />
           <nav
             aria-label="Principal"
             className="fixed inset-x-0 bottom-0 grid grid-cols-3 items-end border-t border-linea bg-barra pb-[env(safe-area-inset-bottom)] min-[900px]:static min-[900px]:flex min-[900px]:items-center min-[900px]:border-0 min-[900px]:p-0"

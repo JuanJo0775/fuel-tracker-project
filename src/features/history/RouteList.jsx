@@ -25,16 +25,20 @@ export default function RouteList({ entries, online, onEdit, onRemove }) {
         return (
           <li key={entry.id}>
             <div className={`parada ${entry.status ? 'pendiente' : ''}`}>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-2xl font-bold">{formatKm(entry.odometer)}</span>
-                <span className="text-xl font-semibold">{formatCop(entry.amountCents)}</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-2xl font-bold whitespace-nowrap">
+                  {formatKm(entry.odometer)}
+                </span>
+                <span className="ml-auto text-xl font-semibold whitespace-nowrap">
+                  {formatCop(entry.amountCents)}
+                </span>
               </div>
-              <div className="flex items-center justify-between gap-3 text-suave">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 text-suave">
                 <span className="flex flex-wrap items-center gap-3">
                   {date}
                   <Status status={entry.status} />
                 </span>
-                <span className="flex">
+                <span className="ml-auto flex">
                   <button
                     type="button"
                     className="btn-icono"

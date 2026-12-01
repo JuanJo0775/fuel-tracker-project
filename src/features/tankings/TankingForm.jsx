@@ -19,12 +19,14 @@ function Segment({ odometer, date, others }) {
   if (!previous) return null;
   const distance = odometer === '' ? null : Number(odometer) - previous.odometer;
   return (
-    <p className="flex items-baseline justify-between gap-3 text-suave">
+    <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-suave">
       <span>
         Anterior: {formatKm(previous.odometer)}, el {formatDate(previous.date)}
       </span>
       {distance !== null && (
-        <strong className={`text-2xl ${distance < 0 ? 'text-alerta' : 'text-acento'}`}>
+        <strong
+          className={`ml-auto text-2xl whitespace-nowrap ${distance < 0 ? 'text-alerta' : 'text-acento'}`}
+        >
           {formatKm(distance)}
         </strong>
       )}

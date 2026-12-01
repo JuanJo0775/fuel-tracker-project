@@ -40,14 +40,16 @@ function Statistics({ history }) {
     <div className="space-y-4">
       <div className="rounded-2xl border-2 border-acento p-4">
         <p className="text-suave">Gasto de {monthName(current).toLowerCase()}, en curso</p>
-        <p className="text-5xl font-bold">{now ? formatCop(now.totalCents) : 'Sin tanqueos'}</p>
+        <p className={`font-bold ${now ? 'text-[min(3rem,11vw)] whitespace-nowrap' : 'text-2xl'}`}>
+          {now ? formatCop(now.totalCents) : 'Sin tanqueos'}
+        </p>
         <p className="mt-1 text-acento">
           {now?.distanceKm != null
             ? `${formatKm(now.distanceKm)} recorridos`
             : `Odómetro: ${formatKm(totals.lastOdometer)}`}
         </p>
       </div>
-      <div className="grid gap-4 min-[900px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 min-[900px]:grid-cols-2">
         <Section id="mensual" title="Análisis mensual">
           <div className="mt-2">
             <Select

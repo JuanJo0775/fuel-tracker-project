@@ -74,8 +74,8 @@ export default function HistoryPage() {
     }
     return (
       <>
-        <div className="mb-4 flex gap-3">
-          <div className="flex-1">
+        <div className="mb-4 flex flex-wrap gap-3">
+          <div className="min-w-[min(9rem,100%)] flex-1">
             <Select
               label="Año"
               value={year}
@@ -86,7 +86,7 @@ export default function HistoryPage() {
               ]}
             />
           </div>
-          <div className="flex-1">
+          <div className="min-w-[min(9rem,100%)] flex-1">
             <Select
               label="Mes"
               value={month}
