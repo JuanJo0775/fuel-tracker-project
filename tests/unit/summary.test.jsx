@@ -5,6 +5,7 @@ import { amountSeries, monthSeries } from '../../src/features/analytics/series.j
 import { monthlyStats } from '../../src/domain/tankings/statistics.js';
 import { todayInBogota } from '../../src/domain/shared/dates.js';
 import { tanking } from './domain/tanking.js';
+import { chooseOption } from './choose.js';
 import { fakeRepository } from './fakeRepository.js';
 import { fail, fakeTankings } from './fakeTankings.js';
 
@@ -17,7 +18,6 @@ vi.mock('../../src/features/analytics/ChartCanvas.jsx', () => ({
   },
 }));
 
-const month = todayInBogota().slice(0, 7);
 const pay = (date, odometer, pesos) => tanking(date, odometer, { amountCents: pesos * 100 });
 const rows = [
   pay('2026-01-05', 1000, 100000),
@@ -36,10 +36,7 @@ async function open(list = rows, tankings = fakeTankings(list)) {
 const stat = (region, name) =>
   within(screen.getByRole('region', { name: region })).getByText(name).nextElementSibling
     .textContent;
-const pick = (value) =>
-  act(async () =>
-    fireEvent.change(screen.getByLabelText('Mes a consultar'), { target: { value } }),
-  );
+const pick = (month) => chooseOption('Mes a consultar', month);
 
 beforeEach(() => window.history.replaceState(null, '', '/#/'));
 
@@ -67,7 +64,7 @@ describe('resumen', () => {
 
   test('consulta un mes y lo compara con el anterior', async () => {
     await open();
-    await pick('2026-04');
+    await pick('Abril 2026');
     expect(stat('Análisis mensual', 'Gasto')).toContain('$ 135.000');
     expect(stat('Análisis mensual', 'Gasto')).toContain('+$ 45.000 (+50 %)');
     expect(stat('Análisis mensual', 'Kilómetros')).toContain('−300 km (−50 %)');
@@ -75,13 +72,13 @@ describe('resumen', () => {
 
   test('sin datos del mes anterior no inventa comparaciones', async () => {
     await open();
-    await pick('2026-03');
+    await pick('Marzo 2026');
     expect(stat('Análisis mensual', 'Gasto')).toContain('Sin datos del mes anterior');
   });
 
   test('el mes actual sin tanqueos lo dice, sin ceros inventados', async () => {
     await open();
-    expect(screen.getByLabelText('Mes a consultar')).toHaveValue(month);
+    expect(screen.getByRole('combobox', { name: 'Mes a consultar' })).toHaveTextContent('en curso');
     expect(screen.getByText('Sin tanqueos en este mes.')).toBeInTheDocument();
   });
 
@@ -145,7 +142,7 @@ describe('cifras que no engañan', () => {
 
   test('sin cambios lo dice con palabras', async () => {
     await open([pay('2026-03-04', 10, 1000), pay('2026-04-02', 20, 1000)]);
-    await pick('2026-04');
+    await pick('Abril 2026');
     expect(stat('Análisis mensual', 'Tanqueos')).toContain('Igual que el mes anterior');
   });
 

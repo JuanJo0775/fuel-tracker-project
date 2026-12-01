@@ -2,12 +2,11 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '../../src/app/App.jsx';
 import { tanking } from './domain/tanking.js';
+import { chooseOption } from './choose.js';
 import { fakeRepository } from './fakeRepository.js';
 import { fail, fakeTankings } from './fakeTankings.js';
 
 const click = (name) => act(async () => fireEvent.click(screen.getByRole('button', { name })));
-const select = (label, value) =>
-  act(async () => fireEvent.change(screen.getByLabelText(label), { target: { value } }));
 
 const rows = [
   tanking('2025-12-20', 39000),
@@ -43,8 +42,8 @@ describe('historial', () => {
 
   test('los filtros no cambian las distancias', async () => {
     await open();
-    await select('Año', '2026');
-    await select('Mes', '01');
+    await chooseOption('Año', '2026');
+    await chooseOption('Mes', 'Enero');
     expect(entries()).toHaveLength(3);
     expect(entries()[2]).toContain('690 km');
   });

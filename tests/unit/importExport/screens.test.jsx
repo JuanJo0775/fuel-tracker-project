@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '../../../src/app/App.jsx';
 import { tanking } from '../domain/tanking.js';
+import { chooseOption } from '../choose.js';
 import { fakeRepository } from '../fakeRepository.js';
 import { fail, fakeTankings } from '../fakeTankings.js';
 
@@ -70,12 +71,12 @@ describe('importar', () => {
     await open();
     await choose('a;b;c\n06/03/2026;200;2000\n');
     expect(screen.getByText('Elige la columna de cada dato.')).toBeInTheDocument();
-    for (const [label, value] of [
-      ['Columna de la fecha', '0'],
-      ['Columna del kilometraje', '1'],
-      ['Columna del valor', '2'],
+    for (const [label, option] of [
+      ['Columna de la fecha', 'a'],
+      ['Columna del kilometraje', 'b'],
+      ['Columna del valor', 'c'],
     ]) {
-      await act(async () => fireEvent.change(screen.getByLabelText(label), { target: { value } }));
+      await chooseOption(label, option);
     }
     expect(screen.getByRole('button', { name: 'Importar 1 tanqueo' })).toBeEnabled();
   });
