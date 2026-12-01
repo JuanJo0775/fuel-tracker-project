@@ -71,7 +71,7 @@ export default function SettingsPage() {
         <Row to="/privacidad" title="Datos y cookies" detail="Qué se guarda y dónde." />
       </Section>
       <Section id="cuenta" title="Cuenta">
-        {session.user.email && <p className="text-suave">{session.user.email}</p>}
+        {session.user.email && <p className="break-all text-suave">{session.user.email}</p>}
         <Row to="/nueva-clave" title="Cambiar contraseña" />
         {queue.length > 0 && <p className="mb-2">Tanqueos sin enviar: {queue.length}.</p>}
         <button

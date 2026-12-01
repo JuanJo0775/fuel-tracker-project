@@ -94,7 +94,7 @@ y solo `infrastructure` habla con Supabase. Solo se crean los módulos que se us
 
 ### Mantener activo el proyecto
 - Función SQL `keepalive()` que devuelve una constante, ejecutable por `anon`; no lee tablas.
-- Flujo `keepalive.yml` en `main`, cada dos días, que la llama y falla de forma visible si no
+- Flujo `keepalive.yml` en `main`, cuatro veces al día con cinco consultas (antes cada dos días: insuficiente según Supabase), que la llama y falla de forma visible si no
   responde. Intenta reactivarse para evitar la desactivación de GitHub a los 60 días.
 - Sin verificar: que esta consulta baste para Supabase y que reactivar reinicie el contador. Se
   revisa dos semanas después de activarlo. Respaldo: reactivar desde el panel; el usuario puede
