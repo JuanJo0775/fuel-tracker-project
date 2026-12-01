@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import BackLink from '../../components/ui/BackLink.jsx';
 import Field from '../../components/ui/Field.jsx';
 import AuthForm from './AuthForm.jsx';
 import { useAuth } from './useAuth.js';
@@ -29,6 +30,7 @@ export default function NewPasswordPage() {
   return (
     <AuthForm
       title="Nueva contraseña"
+      back={status !== 'recuperacion' && <BackLink fallback="/ajustes" />}
       action="Guardar contraseña"
       pendingText="Guardando…"
       pending={pending}

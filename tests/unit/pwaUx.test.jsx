@@ -184,3 +184,38 @@ describe('aviso de cookies sin almacenamiento', () => {
     expect(cookies()).not.toBeInTheDocument();
   });
 });
+
+describe('navegación', () => {
+  const wide = () =>
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query.includes('900px'),
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+  const names = () =>
+    within(screen.getByRole('navigation', { name: 'Principal' }))
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('aria-label') ?? link.textContent);
+
+  test('en el celular el botón de registrar va en el centro', async () => {
+    await open();
+    expect(names()).toEqual(['Resumen', 'Registrar', 'Historial']);
+    expect(screen.getByRole('link', { name: 'Ajustes' })).toBeInTheDocument();
+  });
+
+  test('en computador el orden del teclado es el que se ve', async () => {
+    wide();
+    await open();
+    expect(names()).toEqual(['Resumen', 'Historial', 'Registrar', 'Ajustes']);
+  });
+
+  test('desde «Cambiar contraseña» se puede volver', async () => {
+    await open({ path: '/#/ajustes' });
+    await act(async () =>
+      fireEvent.click(screen.getByRole('link', { name: 'Cambiar contraseña' })),
+    );
+    await click('Volver');
+    await wait(50);
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeInTheDocument();
+  });
+});

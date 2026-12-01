@@ -9,10 +9,12 @@ export default function AuthForm({
   error,
   onSubmit,
   secondary,
+  back,
   children,
 }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-5">
+      {back}
       {brand ? (
         <h1 className="mb-4 flex flex-col items-center gap-3">
           <Monogram className="size-24" />

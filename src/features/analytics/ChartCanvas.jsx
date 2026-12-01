@@ -80,7 +80,7 @@ export default function ChartCanvas({ type, label, labels, values, format }) {
   }, [type, label, labels, values, format, theme]);
 
   return (
-    <div className="h-56">
+    <div className="relative h-56">
       <canvas ref={canvas} role="img" aria-label={label} />
     </div>
   );

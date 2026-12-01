@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { monthOf, previousMonth, todayInBogota } from '../../domain/shared/dates.js';
 import { monthlyStats, summarize } from '../../domain/tankings/statistics.js';
 import { formatCop, formatKm, monthName } from '../../lib/formatters.js';
+import ChartsBoundary from '../analytics/ChartsBoundary.jsx';
 import { useTankings } from '../tankings/useTankings.js';
 import { HistoryStats, MonthStats } from './Stats.jsx';
 
@@ -22,7 +23,7 @@ function Section({ id, title, children }) {
 
 function Statistics({ history }) {
   const current = monthOf(todayInBogota());
-  const [selected, setSelected] = useState(current);
+  const [chosen, setSelected] = useState(current);
   const { totals, months } = useMemo(
     () => ({ totals: summarize(history), months: monthlyStats(history) }),
     [history],
@@ -30,12 +31,14 @@ function Statistics({ history }) {
   const find = (month) => months.find((stats) => stats.month === month);
   const now = find(current);
   const options = [...new Set([current, ...months.map((m) => m.month)])].sort().reverse();
+  // Si el mes elegido se queda sin tanqueos, se vuelve al actual.
+  const selected = options.includes(chosen) ? chosen : current;
   const stats = find(selected);
 
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border-2 border-acento p-4">
-        <p className="text-suave">Gasto de {monthName(current)}, en curso</p>
+        <p className="text-suave">Gasto de {monthName(current).toLowerCase()}, en curso</p>
         <p className="text-5xl font-bold">{now ? formatCop(now.totalCents) : 'Sin tanqueos'}</p>
         <p className="mt-1 text-acento">
           {now?.distanceKm != null
@@ -60,6 +63,11 @@ function Statistics({ history }) {
               ))}
             </select>
           </label>
+          {stats && selected === current && (
+            <p className="mt-3 text-sm text-suave">
+              El mes en curso todavía no termina: la comparación es con un mes completo.
+            </p>
+          )}
           {stats ? (
             <MonthStats stats={stats} previous={find(previousMonth(selected))} />
           ) : (
@@ -70,9 +78,11 @@ function Statistics({ history }) {
           <HistoryStats stats={totals} />
         </Section>
       </div>
-      <Suspense fallback={<p>Cargando gráficos…</p>}>
-        <Charts history={history} months={months} />
-      </Suspense>
+      <ChartsBoundary>
+        <Suspense fallback={<p>Cargando gráficos…</p>}>
+          <Charts history={history} months={months} />
+        </Suspense>
+      </ChartsBoundary>
     </div>
   );
 }
@@ -110,9 +120,7 @@ export default function SummaryPage() {
         <p className="mb-3 text-suave">Sin actualizar: los datos pueden estar desactualizados.</p>
       )}
       {pending.length > 0 && (
-        <p className="mb-3 text-suave">
-          Tienes {pending.length} por enviar; no cuentan en estas cifras.
-        </p>
+        <p className="mb-3 text-suave">Lo que está por enviar no cuenta en estas cifras.</p>
       )}
       {content()}
     </div>

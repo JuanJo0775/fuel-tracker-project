@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
-import { decimalFromCents } from '../../domain/shared/money.js';
-import { sortTankings } from '../../domain/tankings/calculations.js';
-import { formatCop, formatDate, formatKm, monthName } from '../../lib/formatters.js';
+import { formatCop, formatKm, monthName } from '../../lib/formatters.js';
 import ChartCanvas from './ChartCanvas.jsx';
-import { monthSeries } from './series.js';
+import { amountSeries, monthSeries } from './series.js';
 
 const pesos = (value) => formatCop(value * 100);
 const kilometres = (value) => formatKm(value);
@@ -20,12 +18,10 @@ function Card({ title, children }) {
 export default function Charts({ history, months }) {
   const data = useMemo(() => {
     const series = monthSeries(months);
-    const entries = sortTankings(history);
     return {
       ...series,
       labels: series.months.map((m) => monthName(m, 'short')),
-      dates: entries.map((t) => formatDate(t.date)),
-      amounts: entries.map((t) => decimalFromCents(t.amountCents)),
+      ...amountSeries(history),
     };
   }, [history, months]);
 

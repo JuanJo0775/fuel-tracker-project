@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '../../src/app/App.jsx';
-import { monthSeries } from '../../src/features/analytics/series.js';
+import { amountSeries, monthSeries } from '../../src/features/analytics/series.js';
 import { monthlyStats } from '../../src/domain/tankings/statistics.js';
 import { todayInBogota } from '../../src/domain/shared/dates.js';
 import { tanking } from './domain/tanking.js';
@@ -9,8 +9,12 @@ import { fakeRepository } from './fakeRepository.js';
 import { fail, fakeTankings } from './fakeTankings.js';
 
 // jsdom no dibuja: se comprueban los datos que recibe cada gráfico.
+const chart = vi.hoisted(() => ({ broken: false }));
 vi.mock('../../src/features/analytics/ChartCanvas.jsx', () => ({
-  default: ({ label }) => <div role="img" aria-label={label} />,
+  default: ({ label }) => {
+    if (chart.broken) throw new Error('no cargó el gráfico');
+    return <div role="img" aria-label={label} />;
+  },
 }));
 
 const month = todayInBogota().slice(0, 7);
@@ -122,5 +126,36 @@ describe('ajustes', () => {
     await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Ajustes' })));
     expect(screen.getByRole('radio', { name: 'Violeta' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+  });
+});
+
+describe('cifras que no engañan', () => {
+  test('la línea se corta en los meses sin tanqueos', () => {
+    expect(amountSeries(rows)).toEqual({
+      dates: ['05/01/2026', '25/01/2026', 'Febrero 2026', '04/03/2026', '02/04/2026'],
+      amounts: [100000, 120000, null, 90000, 135000],
+    });
+    expect(amountSeries([])).toEqual({ dates: [], amounts: [] });
+  });
+
+  test('avisa que el mes en curso está incompleto', async () => {
+    await open([pay(todayInBogota(), 5000, 1000)]);
+    expect(screen.getByText(/mes en curso todavía no termina/i)).toBeInTheDocument();
+  });
+
+  test('sin cambios lo dice con palabras', async () => {
+    await open([pay('2026-03-04', 10, 1000), pay('2026-04-02', 20, 1000)]);
+    await pick('2026-04');
+    expect(stat('Análisis mensual', 'Tanqueos')).toContain('Igual que el mes anterior');
+  });
+
+  test('si los gráficos no cargan, las cifras siguen visibles', async () => {
+    chart.broken = true;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await open();
+    expect(await screen.findByText('No se pudieron cargar los gráficos.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Recargar' })).toBeInTheDocument();
+    expect(stat('Histórico', 'Gasto total')).toBe('$ 445.000');
+    chart.broken = false;
   });
 });

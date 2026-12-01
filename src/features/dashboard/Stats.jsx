@@ -24,12 +24,15 @@ function Change({ current, previous, format }) {
   if (absolute === null) {
     return <span className="block text-sm text-suave">Sin datos del mes anterior</span>;
   }
-  const sign = absolute > 0 ? '+' : absolute < 0 ? '−' : '';
+  if (absolute === 0) {
+    return <span className="block text-sm text-suave">Igual que el mes anterior</span>;
+  }
+  const sign = absolute > 0 ? '+' : '−';
   const Icon = absolute < 0 ? ArrowDown : ArrowUp;
   const share = percent === null ? '' : ` (${sign}${formatNumber(Math.abs(percent), 0)} %)`;
   return (
     <span className="flex items-center justify-end gap-1 text-sm text-suave">
-      {absolute !== 0 && <Icon aria-hidden="true" size={14} />}
+      <Icon aria-hidden="true" size={14} />
       {sign}
       {format(Math.abs(absolute))}
       {share}
