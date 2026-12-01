@@ -136,5 +136,14 @@ describe.skipIf(!configured)('repositorio de tanqueos', () => {
     expect(await repository.list()).toMatchObject([{ odometer: 20, amountCents: 15000050 }]);
     await repository.remove(value.id);
     expect(await repository.list()).toEqual([]);
+
+    // Con una fila inválida no entra ninguna.
+    const good = { ...value, id: randomUUID() };
+    const bad = { ...value, id: randomUUID(), amountCents: 0 };
+    await expect(repository.insertMany([good, bad], owner.id)).rejects.toMatchObject({
+      code: 'rechazado',
+    });
+    expect(await repository.list()).toEqual([]);
+    expect(await repository.insertMany([good], owner.id)).toHaveLength(1);
   });
 });

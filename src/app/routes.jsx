@@ -9,6 +9,7 @@ import SummaryPage from '../features/dashboard/SummaryPage.jsx';
 import PrivacyPage from '../features/legal/PrivacyPage.jsx';
 import AppGuidePage from '../features/pwa/AppGuidePage.jsx';
 import HistoryPage from '../features/history/HistoryPage.jsx';
+import ImportPage from '../features/import-export/ImportPage.jsx';
 import SettingsPage from '../features/settings/SettingsPage.jsx';
 import RegisterPage from '../features/tankings/RegisterPage.jsx';
 import TankingsProvider from '../features/tankings/TankingsProvider.jsx';
@@ -37,6 +38,7 @@ export default function AppRoutes({ createTankings }) {
           <Route path="/" element={<SummaryPage />} />
           <Route path="/registrar" element={<RegisterPage />} />
           <Route path="/historial" element={<HistoryPage />} />
+          <Route path="/historial/importar" element={<ImportPage />} />
           <Route path="/ajustes" element={<SettingsPage />} />
           <Route path="/ajustes/app" element={<AppGuidePage />} />
         </Route>

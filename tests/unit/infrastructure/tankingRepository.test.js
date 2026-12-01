@@ -98,3 +98,13 @@ describe('repositorio de tanqueos', () => {
     await expect(empty[operation]('id-1', value)).rejects.toMatchObject({ code: 'rechazado' });
   });
 });
+
+describe('importación', () => {
+  test('inserta todas las filas en una sola petición', async () => {
+    const { client, calls } = fakeClient(() => ({ data: [row(1), row(2)], error: null }));
+    await createTankingRepository(client).insertMany([value, { ...value, id: 'id-2' }], 'u1');
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0][1]).toHaveLength(2);
+    expect(calls[0][0][1][1]).toMatchObject({ id: 'id-2', user_id: 'u1' });
+  });
+});
