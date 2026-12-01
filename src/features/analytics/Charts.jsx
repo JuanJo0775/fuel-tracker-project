@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import Select from '../../components/ui/Select.jsx';
+import { monthOf } from '../../domain/shared/dates.js';
 import { formatCop, formatKm, monthName } from '../../lib/formatters.js';
 import ChartCanvas from './ChartCanvas.jsx';
-import { amountSeries, monthSeries } from './series.js';
+import { amountSeries, inPeriod, monthSeries, periodOptions } from './series.js';
 
 const pesos = (value) => formatCop(value * 100);
 const kilometres = (value) => formatKm(value);
@@ -16,24 +18,40 @@ function Card({ title, children }) {
 }
 
 export default function Charts({ history, months }) {
-  const data = useMemo(() => {
-    const series = monthSeries(months);
+  const all = useMemo(() => monthSeries(months), [months]);
+  const [chosen, setPeriod] = useState('6');
+  const options = periodOptions(all.months);
+  const period = options.some((option) => option.value === chosen) ? chosen : '6';
+
+  const shown = useMemo(() => {
+    const visible = inPeriod(all.months, period);
+    const indexes = all.months.map((m, i) => (visible(m) ? i : null)).filter((i) => i !== null);
+    const pick = (values) => indexes.map((i) => values[i]);
     return {
-      ...series,
-      labels: series.months.map((m) => monthName(m, 'short')),
-      ...amountSeries(history),
+      labels: pick(all.months).map((m) => monthName(m, 'short')),
+      spend: pick(all.spend),
+      km: pick(all.km),
+      ...amountSeries(history.filter((t) => visible(monthOf(t.date)))),
     };
-  }, [history, months]);
+  }, [all, period, history]);
 
   return (
     <div className="space-y-4">
+      <div className="max-w-xs">
+        <Select
+          label="Periodo de las gráficas"
+          value={period}
+          options={options}
+          onChange={setPeriod}
+        />
+      </div>
       <div className="grid gap-4 min-[1200px]:grid-cols-2">
         <Card title="Gasto por mes">
           <ChartCanvas
             type="bar"
             label="Gasto por mes"
-            labels={data.labels}
-            values={data.spend}
+            labels={shown.labels}
+            values={shown.spend}
             format={pesos}
           />
         </Card>
@@ -41,8 +59,8 @@ export default function Charts({ history, months }) {
           <ChartCanvas
             type="bar"
             label="Kilómetros por mes"
-            labels={data.labels}
-            values={data.km}
+            labels={shown.labels}
+            values={shown.km}
             format={kilometres}
           />
         </Card>
@@ -51,8 +69,8 @@ export default function Charts({ history, months }) {
         <ChartCanvas
           type="line"
           label="Valor de cada tanqueo"
-          labels={data.dates}
-          values={data.amounts}
+          labels={shown.dates}
+          values={shown.amounts}
           format={pesos}
         />
       </Card>
@@ -69,11 +87,11 @@ export default function Charts({ history, months }) {
             </tr>
           </thead>
           <tbody>
-            {data.months.map((month, index) => (
+            {all.months.map((month, index) => (
               <tr key={month} className="border-t border-linea">
                 <th className="py-1.5 text-left font-medium">{monthName(month)}</th>
-                <td>{data.spend[index] === null ? 'Sin datos' : pesos(data.spend[index])}</td>
-                <td>{data.km[index] === null ? 'Sin datos' : formatKm(data.km[index])}</td>
+                <td>{all.spend[index] === null ? 'Sin datos' : pesos(all.spend[index])}</td>
+                <td>{all.km[index] === null ? 'Sin datos' : formatKm(all.km[index])}</td>
               </tr>
             ))}
           </tbody>

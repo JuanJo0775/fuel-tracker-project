@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import BackLink from '../../components/ui/BackLink.jsx';
+import Select from '../../components/ui/Select.jsx';
 import { guessColumns } from '../../domain/import/columns.js';
 import { reviewRows } from '../../domain/import/rows.js';
 import { todayInBogota } from '../../domain/shared/dates.js';
@@ -147,27 +148,24 @@ export default function ImportPage() {
         <fieldset className="grid gap-3 min-[600px]:grid-cols-3">
           {!complete && <legend className="mb-2">Elige la columna de cada dato.</legend>}
           {fields.map(([field, label]) => (
-            <label key={field} className="text-sm text-suave">
-              {label}
-              <select
-                className="campo text-tinta"
-                value={mapping[field] ?? ''}
-                disabled={Boolean(unconfirmed)}
-                onChange={(event) => {
-                  const { value } = event.target;
-                  setChosen({});
-                  ids.current = new Map();
-                  setMapping({ ...mapping, [field]: value === '' ? null : Number(value) });
-                }}
-              >
-                <option value="">Sin elegir</option>
-                {file.headers.map((header, index) => (
-                  <option key={index} value={index}>
-                    {header || `Columna ${index + 1}`}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              key={field}
+              label={label}
+              value={mapping[field] == null ? '' : String(mapping[field])}
+              disabled={Boolean(unconfirmed)}
+              options={[
+                { value: '', label: 'Sin elegir' },
+                ...file.headers.map((header, index) => ({
+                  value: String(index),
+                  label: header || `Columna ${index + 1}`,
+                })),
+              ]}
+              onChange={(value) => {
+                setChosen({});
+                ids.current = new Map();
+                setMapping({ ...mapping, [field]: value === '' ? null : Number(value) });
+              }}
+            />
           ))}
         </fieldset>
       )}

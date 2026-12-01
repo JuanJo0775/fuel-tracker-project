@@ -16,7 +16,8 @@ Prettier.
 - **Importar y exportar** (en Historial): CSV con fecha `DD/MM/AAAA` o `AAAA-MM-DD`, kilometraje y
   valor. Se revisa antes de guardar, los posibles duplicados quedan desmarcados y entra todo o nada.
   Exporta en CSV (`;`) y JSON solo esos tres datos.
-- **Resumen:** indicadores históricos, análisis por mes con comparación y gráficos.
+- **Resumen:** indicadores históricos, análisis por mes con comparación y gráficos por
+  periodo (6 o 12 meses recientes, o un año), con la tabla completa.
 - **Ajustes:** apariencia, instalar o desinstalar la app, privacidad, contraseña y cierre de sesión.
 - Al abrirla muestra el aviso de cookies y, después, sugiere instalarla (se puede posponer 14 días).
 - Para entrar por primera vez se necesita conexión; quien ya entró puede registrar sin ella.

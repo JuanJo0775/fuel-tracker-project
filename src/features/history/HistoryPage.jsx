@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Dialog from '../../components/ui/Dialog.jsx';
+import Select from '../../components/ui/Select.jsx';
 import { amountText, formatDate } from '../../lib/formatters.js';
 import ExportBar from '../import-export/ExportBar.jsx';
 import TankingForm from '../tankings/TankingForm.jsx';
@@ -13,17 +14,6 @@ const MONTHS =
   'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(
     ' ',
   );
-
-function Filter({ label, value, onChange, children }) {
-  return (
-    <label className="flex-1 text-sm text-suave">
-      {label}
-      <select className="campo text-tinta" value={value} onChange={(e) => onChange(e.target.value)}>
-        {children}
-      </select>
-    </label>
-  );
-}
 
 export default function HistoryPage() {
   const { phase, history, pending, stale, online, service } = useTankings();
@@ -85,20 +75,31 @@ export default function HistoryPage() {
     return (
       <>
         <div className="mb-4 flex gap-3">
-          <Filter label="Año" value={year} onChange={setYear}>
-            <option value="">Todos</option>
-            {years.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </Filter>
-          <Filter label="Mes" value={month} onChange={setMonth}>
-            <option value="">Todos</option>
-            {MONTHS.map((name, index) => (
-              <option key={name} value={String(index + 1).padStart(2, '0')}>
-                {name}
-              </option>
-            ))}
-          </Filter>
+          <div className="flex-1">
+            <Select
+              label="Año"
+              value={year}
+              onChange={setYear}
+              options={[
+                { value: '', label: 'Todos' },
+                ...years.map((option) => ({ value: option, label: option })),
+              ]}
+            />
+          </div>
+          <div className="flex-1">
+            <Select
+              label="Mes"
+              value={month}
+              onChange={setMonth}
+              options={[
+                { value: '', label: 'Todos' },
+                ...MONTHS.map((name, index) => ({
+                  value: String(index + 1).padStart(2, '0'),
+                  label: name,
+                })),
+              ]}
+            />
+          </div>
         </div>
         {visible.length === 0 ? (
           <p>No hay tanqueos en ese período.</p>

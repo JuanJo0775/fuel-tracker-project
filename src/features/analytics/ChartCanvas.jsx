@@ -54,7 +54,7 @@ export default function ChartCanvas({ type, label, labels, values, format }) {
             borderWidth: type === 'line' ? 2 : 0,
             borderRadius: { topLeft: 4, topRight: 4 },
             maxBarThickness: 36,
-            pointRadius: 4,
+            pointRadius: values.length > 24 ? 2 : 4,
             pointHoverRadius: 6,
             spanGaps: false,
           },
