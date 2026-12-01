@@ -10,7 +10,7 @@ export default function UpdatePrompt({ useRegister }) {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 top-3 z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-acento bg-panel p-3"
+      className="mx-auto flex max-w-xl items-center justify-between gap-3 border-b border-acento bg-panel px-4 py-2"
     >
       <span>Hay una versión nueva.</span>
       <button type="button" className="btn btn-primario" onClick={() => updateServiceWorker(true)}>
