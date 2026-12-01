@@ -1,6 +1,6 @@
 # PWA con registro sin conexión
 
-Fecha: 2026-11-30. Estado: aprobado el 2026-11-30. Amplía el diseño principal.
+Fecha: 2026-11-30. Estado: aprobado el 2026-11-30. Amplía el diseño principal. Decisión registrada en `docs/adr/0002-trabajo-sin-conexion.md`.
 
 ## Intención
 

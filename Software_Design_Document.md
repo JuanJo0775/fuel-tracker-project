@@ -1,3 +1,7 @@
+> **Nota (2026-12-01):** este documento es la especificación inicial. Las decisiones posteriores están
+> en `docs/README.md`, `docs/adr/` y `docs/superpowers/specs/`; si se contradicen, mandan esas. El
+> repositorio se llama `fuel-tracker-project`.
+
 # Software Design Document (SDD)
 # Fuel Tracker
 

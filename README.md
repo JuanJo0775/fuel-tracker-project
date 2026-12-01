@@ -1,97 +1,83 @@
 # Fuel Tracker
 
-Aplicación web personal para registrar tanqueos y consultar gasto de combustible y kilometraje.
+Aplicación web personal, instalable como app, para registrar tanqueos y ver cuánto se gasta en
+combustible y cuántos kilómetros se recorren. Funciona sin conexión.
 
-Estado: registro e historial de tanqueos, también sin conexión. Se instala como app. Importa CSV y exporta CSV o JSON. Diseño en `docs/superpowers/specs/`.
+<https://juanjo0775.github.io/fuel-tracker-project/>
+
+Estado: terminada la primera versión; solo falta la verificación final de `docs/README.md`.
+
+## Qué hace
+
+- **Registrar:** kilometraje en un odómetro, valor (los puntos de miles aparecen solos) y fecha. Avisa
+  si el kilometraje no cuadra con los vecinos, sin bloquear. Sin conexión queda «por enviar» y se
+  envía solo al volver la señal.
+- **Historial:** el recorrido tanqueo a tanqueo con los kilómetros de cada tramo, filtros por año y
+  mes, edición y borrado (estos requieren conexión).
+- **Resumen:** indicadores históricos, análisis por mes con comparación y tres gráficos por periodo
+  (6 o 12 meses recientes, o un año), con la tabla completa.
+- **Importar y exportar** (en Historial): CSV con fecha, kilometraje y valor. Se revisa antes de
+  guardar, los posibles duplicados quedan desmarcados y entra todo o nada. Exporta CSV y JSON.
+- **Ajustes:** seis colores, modo claro, oscuro o automático, instalar o desinstalar la app,
+  privacidad, contraseña y cerrar sesión.
+- **App instalable:** el icono toma el color elegido al instalar; para cambiarlo, reinstala. Avisa
+  cuando hay versión nueva y nunca recarga sola.
+
+Reglas de los cálculos: un tramo donde el kilometraje baja y el siguiente se excluyen hasta corregir
+el dato; el gasto por kilómetro es una estimación; los tanqueos por enviar no cuentan en las cifras.
+Detalle en `docs/superpowers/specs/`.
 
 ## Tecnologías
 
-React, Vite, Tailwind CSS, React Router, Supabase, Vitest, React Testing Library, ESLint y
-Prettier.
+React 19, Vite, Tailwind CSS, React Router (rutas con `#`), Chart.js, Supabase (autenticación y
+PostgreSQL con seguridad por filas), IndexedDB (`idb`), `vite-plugin-pwa`, Papa Parse, Vitest,
+React Testing Library, ESLint y Prettier. Sin backend propio.
 
-## Uso
+## Estructura
 
-- **Registrar:** kilometraje, valor y fecha. Sin conexión queda «por enviar» y se envía solo.
-- **Historial:** filtros, edición y borrado (requieren conexión).
-- **Importar y exportar** (en Historial): CSV con fecha `DD/MM/AAAA` o `AAAA-MM-DD`, kilometraje y
-  valor. Se revisa antes de guardar, los posibles duplicados quedan desmarcados y entra todo o nada.
-  Exporta en CSV (`;`) y JSON solo esos tres datos.
-- **Resumen:** indicadores históricos, análisis por mes con comparación y gráficos por
-  periodo (6 o 12 meses recientes, o un año), con la tabla completa.
-- **Ajustes:** apariencia, instalar o desinstalar la app, privacidad, contraseña y cierre de sesión.
-- Al abrirla muestra el aviso de cookies y, después, sugiere instalarla (se puede posponer 14 días).
-- Para entrar por primera vez se necesita conexión; quien ya entró puede registrar sin ella.
-  Cerrar sesión borra la copia del dispositivo, incluidos los envíos pendientes.
+```text
+src/domain/          reglas y cálculos puros (sin React ni Supabase)
+src/application/     cola de envíos y casos de uso
+src/infrastructure/  Supabase, copia local (IndexedDB) y archivos
+src/features/        pantallas por funcionalidad
+src/components/      piezas de interfaz compartidas
+supabase/migrations/ esquema y seguridad de la base de datos
+tests/               unit/ e integration/ (seguridad contra un Supabase temporal)
+docs/                decisiones, diseño, planes y operación
+```
 
-### Instalar y usar sin conexión
+## Desarrollo
 
-La app se puede instalar desde el navegador (en iPhone: Compartir → «Añadir a pantalla de inicio»).
-Tras abrirla una vez con conexión, sus archivos quedan guardados y abre sin señal. Cuando hay una
-versión nueva, lo avisa y se actualiza al pulsar «Actualizar».
-
-El icono instalado toma el color que tengas elegido al instalar; para cambiarlo, reinstala.
-
-## Requisitos
-
-Node 24 o posterior y npm.
-
-## Instalación y ejecución
+Requiere Node 24 o posterior y npm.
 
 ```bash
 npm ci
-npm run dev
-```
-
-La aplicación abre en la ruta `/fuel-tracker-project/` del servidor local.
-
-## Pruebas y calidad
-
-```bash
-npm test
+cp .env.example .env     # completa URL y clave publicable de Supabase
+npm run dev              # http://localhost:5173/fuel-tracker-project/
+npm test                 # pruebas unitarias
 npm run lint
 npm run format:check
+npm run build
 ```
 
-## Compilación
-
-```bash
-npm run build     # genera dist/
-npm run preview
-```
-
-## Variables de entorno
-
-Copia `.env.example` a `.env`. Las variables `VITE_*` quedan visibles en el navegador: usa solo la
-clave publicable. Para el despliegue, en GitHub se definen la URL como variable y la clave publicable como secreto (así no aparece en los registros)
-(Settings → Secrets and variables → Actions).
-
-## Supabase y migraciones
-
-1. Crea un proyecto en Supabase.
-2. En SQL Editor, ejecuta en orden los archivos de `supabase/migrations/`.
-3. En Authentication → Sign In / Providers, desactiva el registro de usuarios nuevos.
-4. En Authentication → URL Configuration, pon la URL del sitio y permite como redirección esa y
-   `http://localhost:5173/fuel-tracker-project/`.
-5. En Authentication → Users, crea tu usuario con confirmación automática.
-
-El correo integrado de Supabase tiene límites y suele entregar solo a miembros de la organización.
-El enlace de recuperación debe abrirse en el mismo navegador donde se pidió.
-
-### Pausa del plan gratuito
-
-El flujo `keepalive` hace cinco consultas cuatro veces al día. Supabase no garantiza que baste: si pausa el
-proyecto, se reactiva desde su panel.
-
-### Pruebas de seguridad
-
-`npm run test:integration` comprueba las reglas de acceso. Corre en CI contra un Supabase temporal;
+`npm run test:integration` comprueba las reglas de acceso y corre en CI contra un Supabase temporal;
 en local se omite. Nunca contra producción.
 
-## Despliegue
+Las variables `VITE_*` quedan visibles en el navegador: solo la URL y la clave **publicable**. La app
+y el despliegue rechazan cualquier otro valor.
 
-Cada cambio en `main` ejecuta la CI y, si pasa, publica en
-<https://juanjo0775.github.io/fuel-tracker-project/>.
+## Despliegue y operación
 
-## Ramas
+Cada cambio en `main` pasa por la CI y se publica en GitHub Pages. Las ramas son `main`
+(producción) y `dev` (integración), protegidas: todo entra por pull request con la CI en verde.
 
-`main` es producción y `dev` integra. Los cambios entran por pull request con la CI en verde.
+Configuración de Supabase, secretos, tareas contra la pausa, avisos y qué hacer si algo falla:
+**`docs/operacion.md`**.
+
+## Documentación
+
+- `docs/README.md`: índice, estado y decisiones posteriores al documento de diseño.
+- `Software_Design_Document.md`: requisitos y arquitectura originales.
+- `docs/adr/`: decisiones difíciles de revertir.
+- `docs/superpowers/specs/` y `plans/`: diseños y planes por fase.
+- `docs/context/`: propósito, glosario y mapa del código.
