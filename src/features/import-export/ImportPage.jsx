@@ -25,6 +25,8 @@ export default function ImportPage() {
   const [failure, setFailure] = useState(null);
   const [imported, setImported] = useState(0);
   const running = useRef(false);
+  // Lo enviado sin respuesta: hasta saber qué pasó, se reintenta exactamente eso.
+  const [unconfirmed, setUnconfirmed] = useState(null);
   // Los identificadores se fijan por línea: reintentar no duplica.
   const ids = useRef(new Map());
 
@@ -35,6 +37,8 @@ export default function ImportPage() {
         ? reviewRows(file.rows, mapping, {
             existing: [...history, ...pending.map((item) => item.tanking)],
             today: todayInBogota(),
+            lines: file.lines,
+            width: file.headers.length,
           })
         : [],
     [complete, file, mapping, history, pending],
@@ -48,6 +52,7 @@ export default function ImportPage() {
     setFailure(null);
     setFile(null);
     setChosen({});
+    setUnconfirmed(null);
     ids.current = new Map();
     setStage('leyendo');
     try {
@@ -71,16 +76,18 @@ export default function ImportPage() {
     running.current = true;
     setStage('importando');
     setFailure(null);
-    const values = selected.map((row) => ({ id: idFor(row.line), ...row.value }));
+    const values = unconfirmed ?? selected.map((row) => ({ id: idFor(row.line), ...row.value }));
     try {
       await service.importMany(values);
       setImported(values.length);
       setStage('hecho');
     } catch (error) {
       console.warn(error);
+      const lost = error.code === 'conexion';
+      setUnconfirmed(lost ? values : null);
       setFailure(
-        error.code === 'conexion'
-          ? 'No se importó nada: no hay conexión. Inténtalo de nuevo.'
+        lost
+          ? 'No se pudo confirmar la importación: se perdió la conexión. Reintenta; no se duplicará.'
           : 'No se importó nada: el servidor no aceptó los datos.',
       );
       setStage('eligiendo');
@@ -145,9 +152,11 @@ export default function ImportPage() {
               <select
                 className="campo text-tinta"
                 value={mapping[field] ?? ''}
+                disabled={Boolean(unconfirmed)}
                 onChange={(event) => {
                   const { value } = event.target;
                   setChosen({});
+                  ids.current = new Map();
                   setMapping({ ...mapping, [field]: value === '' ? null : Number(value) });
                 }}
               >
@@ -177,14 +186,19 @@ export default function ImportPage() {
           <button
             type="button"
             className="btn btn-primario w-full"
-            disabled={blocked || selected.length === 0 || stage === 'importando'}
+            disabled={blocked || (!unconfirmed && selected.length === 0) || stage === 'importando'}
             onClick={confirm}
           >
-            {stage === 'importando' ? 'Importando…' : `Importar ${tankingsText(selected.length)}`}
+            {stage === 'importando'
+              ? 'Importando…'
+              : unconfirmed
+                ? 'Reintentar la importación'
+                : `Importar ${tankingsText(selected.length)}`}
           </button>
           <ReviewList
             rows={rows}
             isChosen={isChosen}
+            locked={Boolean(unconfirmed)}
             onToggle={(row) => setChosen({ ...chosen, [row.line]: !isChosen(row) })}
           />
         </>

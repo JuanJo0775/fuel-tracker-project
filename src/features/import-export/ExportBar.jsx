@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { exportName, toCsv, toJson } from '../../domain/export/serialize.js';
 import { todayInBogota } from '../../domain/shared/dates.js';
 import { download } from '../../infrastructure/files/csv.js';
+import { device } from '../pwa/platform.js';
 
 const formats = [
   ['CSV', 'csv', 'text/csv', toCsv],
@@ -13,11 +14,14 @@ const formats = [
 export default function ExportBar({ history }) {
   const [message, setMessage] = useState(null);
 
-  function save([, extension, type, serialize]) {
+  async function save([, extension, type, serialize]) {
     const name = exportName(extension, todayInBogota());
     try {
-      download(name, serialize(history), type);
-      setMessage({ role: 'status', text: `Se descargó ${name}.` });
+      const share = device() === 'ios';
+      const result = await download(name, serialize(history), type, { share });
+      if (result === 'cancelado') return setMessage(null);
+      const where = result === 'descargado' ? ' Búscalo en tus descargas.' : '';
+      setMessage({ role: 'status', text: `Archivo listo: ${name}.${where}` });
     } catch (error) {
       console.warn(error);
       setMessage({ role: 'alert', text: 'No se pudo crear el archivo.' });

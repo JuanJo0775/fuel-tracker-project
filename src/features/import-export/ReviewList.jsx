@@ -9,7 +9,7 @@ const PAGE = 300; // Suficiente para revisar sin volver lenta la pantalla.
 // Primero lo que requiere atención: rechazados y duplicados.
 const rank = (row) => (!row.value ? 0 : row.duplicate ? 1 : 2);
 
-export default function ReviewList({ rows, isChosen, onToggle }) {
+export default function ReviewList({ rows, isChosen, locked, onToggle }) {
   const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || a.line - b.line);
 
   return (
@@ -23,6 +23,7 @@ export default function ReviewList({ rows, isChosen, onToggle }) {
                   type="checkbox"
                   className="mt-1 size-5 accent-acento"
                   checked={isChosen(row)}
+                  disabled={locked}
                   onChange={() => onToggle(row)}
                 />
                 <span>
@@ -45,7 +46,7 @@ export default function ReviewList({ rows, isChosen, onToggle }) {
       </ul>
       {sorted.length > PAGE && (
         <p className="text-suave">
-          Se muestran {PAGE} de {sorted.length} filas; las demás son válidas y sin duplicados.
+          Se muestran {PAGE} de {sorted.length} filas, primero las rechazadas y las duplicadas.
         </p>
       )}
     </>

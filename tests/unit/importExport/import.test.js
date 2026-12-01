@@ -122,6 +122,7 @@ describe('lectura de CSV', () => {
     expect(readCsv('\uFEFFFecha,Km,Valor\n"05/03/2026",100,"150.000"\n\n')).toEqual({
       headers: ['Fecha', 'Km', 'Valor'],
       rows: [['05/03/2026', '100', '150.000']],
+      lines: [2],
     });
   });
 
@@ -132,5 +133,37 @@ describe('lectura de CSV', () => {
     [`a;b;c\n${'1;2;3\n'.repeat(5001)}`, 'El archivo tiene más de 5.000 filas.'],
   ])('rechaza un archivo no válido', (text, message) => {
     expect(() => readCsv(text)).toThrow(message);
+  });
+});
+
+describe('filas descuadradas y números de línea', () => {
+  const check = (text) => {
+    const { headers, rows, lines } = readCsv(text);
+    return reviewRows(rows, guessColumns(headers), {
+      existing: [],
+      today,
+      lines,
+      width: headers.length,
+    });
+  };
+
+  test.each([
+    'Fecha,Km,Valor\n2026-03-05,29,390,150.000\n',
+    'Fecha,Km,Valor\n2026-03-05,29390,150,000\n',
+    'Fecha;Km;Valor\n2026-03-05;29390\n',
+  ])('rechaza una fila con otro número de columnas: %j', (text) => {
+    const [row] = check(text);
+    expect(row.value).toBeNull();
+    expect(row.errors[0]).toMatch(/columnas/);
+  });
+
+  test('tolera separadores sobrantes vacíos al final', () => {
+    expect(check('Fecha;Km;Valor\n05/03/2026;1;1000;;\n')[0].errors).toEqual([]);
+  });
+
+  test('el número de línea es el del archivo aunque haya vacías o celdas partidas', () => {
+    const text =
+      'Fecha;Km;Valor;Nota\n05/03/2026;1;1000;a\n\n;;;\n06/03/2026;2;1000;"dos\nlíneas"\n07/03/2026;3;1000;b\n';
+    expect(check(text).map((row) => row.line)).toEqual([2, 5, 7]);
   });
 });

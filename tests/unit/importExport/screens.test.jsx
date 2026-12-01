@@ -86,15 +86,26 @@ describe('importar', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('al menos tres columnas');
   });
 
-  test('si falla no anuncia éxito, y reintentar usa los mismos identificadores', async () => {
+  test('si se pierde la conexión no anuncia éxito y reintenta exactamente lo mismo', async () => {
     const tankings = await open();
     tankings.repository.insertMany.mockRejectedValueOnce(fail('conexion'));
     await choose(CSV);
     await click('Importar 1 tanqueo');
-    expect(screen.getByRole('alert')).toHaveTextContent('No se importó nada');
-    await click('Importar 1 tanqueo');
+    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo confirmar la importación');
+    // Hasta saber qué pasó no se puede cambiar la selección.
+    expect(screen.getByRole('checkbox', { name: /Línea 2/ })).toBeDisabled();
+    await click('Reintentar la importación');
     const [first, second] = tankings.repository.insertMany.mock.calls;
-    expect(second[0][0].id).toBe(first[0][0].id);
+    expect(second[0]).toEqual(first[0]);
+    expect(screen.getByRole('status')).toHaveTextContent('Se importó 1 tanqueo.');
+  });
+
+  test('un rechazo del servidor deja claro que no entró nada', async () => {
+    const tankings = await open();
+    tankings.repository.insertMany.mockRejectedValueOnce(fail('rechazado'));
+    await choose(CSV);
+    await click('Importar 1 tanqueo');
+    expect(screen.getByRole('alert')).toHaveTextContent('No se importó nada');
   });
 
   test('sin conexión no deja importar', async () => {
@@ -113,7 +124,8 @@ describe('exportar', () => {
     expect(files.download.mock.calls[0][1]).toContain('2026-03-05;100;1000');
     await click('Exportar JSON');
     expect(files.download.mock.calls[1][0]).toMatch(/\.json$/);
-    expect(screen.getByRole('status')).toHaveTextContent('Se descargó');
+    await act(async () => {});
+    expect(screen.getByRole('status')).toHaveTextContent('Archivo listo');
     expect(screen.getByRole('link', { name: 'Importar' })).toBeInTheDocument();
   });
 
