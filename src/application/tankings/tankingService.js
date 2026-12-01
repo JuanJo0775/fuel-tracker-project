@@ -163,6 +163,23 @@ export function createTankingService({
       await refreshPending();
     },
 
+    async importMany(values) {
+      let saved;
+      try {
+        saved = await repository.insertMany(values, userId);
+      } catch (error) {
+        if (error.code !== 'duplicado') throw error;
+        // Quizá entró y se perdió la respuesta: se confirma leyendo antes de darlo por hecho.
+        const current = await repository.list();
+        const ids = new Set(values.map((value) => value.id));
+        saved = current.filter((tanking) => ids.has(tanking.id));
+        if (saved.length !== values.length) throw error;
+      }
+      writes += 1;
+      const added = new Set(saved.map((tanking) => tanking.id));
+      await setHistory([...state.history.filter((t) => !added.has(t.id)), ...saved]);
+    },
+
     async update(id, values) {
       const saved = await repository.update(id, values);
       writes += 1;

@@ -16,6 +16,10 @@ function fakeRepository() {
       rows.push(saved);
       return saved;
     }),
+    insertMany: vi.fn(async (list) => {
+      rows.push(...list);
+      return list;
+    }),
     update: vi.fn(async (id, values) => ({ id, ...values, createdAt: 'servidor' })),
     remove: vi.fn(async () => {}),
   };
@@ -251,5 +255,38 @@ describe('carreras entre envíos, cargas y salida', () => {
       throw new Error('base perdida');
     };
     await expect(t.service.clear()).resolves.toBeUndefined();
+  });
+});
+
+describe('importar', () => {
+  const batch = [value('a'), value('b', 200)];
+
+  test('añade todo al historial y a la copia', async () => {
+    const t = setup();
+    await t.service.importMany(batch);
+    expect(ids(t.state().history)).toEqual(['a', 'b']);
+    expect(await t.store.readHistory('u1')).toHaveLength(2);
+  });
+
+  test('si falla no cambia nada', async () => {
+    const t = setup();
+    t.repository.insertMany.mockRejectedValue(fail('rechazado'));
+    await expect(t.service.importMany(batch)).rejects.toMatchObject({ code: 'rechazado' });
+    expect(t.state().history).toEqual([]);
+  });
+
+  test('un reintento tras perder la respuesta se confirma leyendo', async () => {
+    const t = setup();
+    t.repository.rows.push(...batch);
+    t.repository.insertMany.mockRejectedValue(fail('duplicado'));
+    await t.service.importMany(batch);
+    expect(ids(t.state().history)).toEqual(['a', 'b']);
+  });
+
+  test('un duplicado parcial no se da por importado', async () => {
+    const t = setup();
+    t.repository.rows.push(batch[0]);
+    t.repository.insertMany.mockRejectedValue(fail('duplicado'));
+    await expect(t.service.importMany(batch)).rejects.toMatchObject({ code: 'duplicado' });
   });
 });

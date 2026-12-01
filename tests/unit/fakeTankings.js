@@ -28,6 +28,10 @@ export function fakeTankings(rows = []) {
       list.push(tanking);
       return tanking;
     }),
+    insertMany: vi.fn(async (tankings) => {
+      list.push(...tankings);
+      return tankings;
+    }),
     update: vi.fn(async (id, values) => {
       const saved = { ...list.find((row) => row.id === id), ...values };
       list = list.map((row) => (row.id === id ? saved : row));

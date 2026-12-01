@@ -76,6 +76,12 @@ export function createTankingRepository(client) {
       const row = { id: tanking.id, ...toRow(tanking), user_id: userId };
       return toTanking(single(await run(table().insert(row).select(COLUMNS))));
     },
+    // Una sola petición es una sola transacción: entran todos o ninguno.
+    async insertMany(tankings, userId) {
+      const rows = tankings.map((t) => ({ id: t.id, ...toRow(t), user_id: userId }));
+      const saved = await run(table().insert(rows).select(COLUMNS));
+      return saved.map(toTanking);
+    },
     async update(id, values) {
       const query = table().update(toRow(values)).eq('id', id).select(COLUMNS);
       return toTanking(single(await run(query)));

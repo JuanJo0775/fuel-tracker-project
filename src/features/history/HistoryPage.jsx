@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Dialog from '../../components/ui/Dialog.jsx';
 import { amountText, formatDate } from '../../lib/formatters.js';
+import ExportBar from '../import-export/ExportBar.jsx';
 import TankingForm from '../tankings/TankingForm.jsx';
 import { useTankings } from '../tankings/useTankings.js';
 import { buildRoute } from './route.js';
@@ -123,6 +124,7 @@ export default function HistoryPage() {
           {failure}
         </p>
       )}
+      {phase === 'listo' && <ExportBar history={history} />}
       {content()}
       {editing && (
         <Dialog title="Editar tanqueo" onClose={() => setEditing(null)}>
