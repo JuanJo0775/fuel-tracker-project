@@ -149,3 +149,39 @@ describe('varios vehículos', () => {
     expect(tankings.repository.insert.mock.calls[0][0].vehicleId).toBeUndefined();
   });
 });
+
+describe('cola con varios vehículos', () => {
+  const queued = (vehicleId, status = 'pendiente') => ({
+    tanking: tanking('2026-03-01', 6000, { id: 'q1', vehicleId }),
+    status,
+    queuedAt: '2026-03-01T00:00:00Z',
+  });
+
+  async function openWithQueue(item, vehicles) {
+    window.history.replaceState(null, '', '/#/historial');
+    localStorage.setItem('fuel-tracker:vehiculo:u1', 'carro');
+    const tankings = fakeTankings(rows, vehicles);
+    await tankings.store.putPending('u1', item);
+    tankings.repository.insert.mockRejectedValue(fail('conexion'));
+    await act(async () => {
+      render(<App repository={fakeRepository('con-sesion')} createTankings={tankings} />);
+    });
+    return tankings;
+  }
+
+  test('el aviso cuenta también los de otro vehículo y dice cuál', async () => {
+    await openWithQueue(queued('moto'), [car(), moto]);
+    expect(screen.getByRole('link', { name: /1 tanqueo por enviar \(Moto\)/ })).toBeInTheDocument();
+    expect(screen.queryByText('6.000 km')).not.toBeInTheDocument();
+  });
+
+  test('un envío de un vehículo eliminado se ve y se puede reasignar', async () => {
+    const tankings = await openWithQueue(queued('borrado', 'atencion'), [car()]);
+    expect(screen.getByText('6.000 km')).toBeInTheDocument();
+    await click(/Corregir el tanqueo/);
+    await click('Guardar cambios');
+    // El kilometraje inventado es menor que los del carro: primero avisa.
+    await click('Guardar de todos modos');
+    expect(tankings.repository.insert.mock.calls.at(-1)[0]).toMatchObject({ vehicleId: 'carro' });
+  });
+});

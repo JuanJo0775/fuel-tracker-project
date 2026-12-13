@@ -80,7 +80,11 @@ export default function TankingForm(props) {
     running.current = true;
     setSaving(true);
     try {
-      await onSubmit(vehicles ? { ...result.value, vehicleId: values.vehicleId } : result.value);
+      await onSubmit(
+        vehicles && values.vehicleId
+          ? { ...result.value, vehicleId: values.vehicleId }
+          : result.value,
+      );
     } catch (error) {
       console.warn(error);
       setFailure(

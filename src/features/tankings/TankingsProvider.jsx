@@ -69,6 +69,8 @@ export default function TankingsProvider({ createTankings, children }) {
   const vehicles = state.vehicles ?? [];
   const idOf = (tanking) => vehicleIdOf(tanking, vehicles);
   const mine = (tanking) => !vehicle || idOf(tanking) === vehicle.id;
+  // Un envío de un vehículo que ya no existe se muestra en el actual, para poder reasignarlo.
+  const orphan = (tanking) => vehicles.length > 0 && !vehicles.some((v) => v.id === idOf(tanking));
 
   function choose(id) {
     const picked = vehicles.find((other) => other.id === id);
@@ -79,12 +81,13 @@ export default function TankingsProvider({ createTankings, children }) {
   const value = {
     ...state,
     history: state.history.filter(mine),
-    pending: state.pending.filter((item) => mine(item.tanking)),
+    pending: state.pending.filter((item) => mine(item.tanking) || orphan(item.tanking)),
     allHistory: state.history,
     queue: state.pending,
     vehicle,
     choose,
     idOf,
+    orphan,
     service,
     online,
   };

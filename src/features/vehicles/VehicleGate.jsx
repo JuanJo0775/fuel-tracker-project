@@ -110,12 +110,12 @@ function Archived({ vehicle }) {
 }
 
 export default function VehicleGate() {
-  const { phase, vehicles, vehicle, choose } = useTankings();
+  const { settled, online, vehicles, vehicle, choose } = useTankings();
   const writing = WRITING.includes(useLocation().pathname);
 
   // Sin lista (primer arranque o sin conexión) la app funciona como antes: la base asigna.
   if (vehicles === null) {
-    return writing && phase === 'cargando' ? <LoadingScreen /> : <Outlet />;
+    return writing && online && !settled ? <LoadingScreen /> : <Outlet />;
   }
 
   const active = activeVehicles(vehicles);

@@ -14,6 +14,7 @@ export function createTankingService({
     history: [],
     pending: [],
     vehicles: null, // null: todavía no se sabe cuáles hay.
+    settled: false, // Ya terminó el primer intento de lectura.
     stale: false,
     needsSession: false,
   };
@@ -155,12 +156,18 @@ export function createTankingService({
         } while (before !== writes && !closed);
         if (!closed) {
           if (vehicles) await setVehicles(vehicles);
-          await setHistory(history, { phase: 'listo', stale: false, needsSession: false });
+          await setHistory(history, {
+            phase: 'listo',
+            stale: false,
+            needsSession: false,
+            settled: true,
+          });
         }
       } catch (error) {
         publish({
           phase: copy || state.phase === 'listo' ? 'listo' : 'error',
           stale: true,
+          settled: true,
           needsSession: error.code === 'sesion',
         });
       }

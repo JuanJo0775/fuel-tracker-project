@@ -19,7 +19,7 @@ const MONTHS =
 
 export default function HistoryPage() {
   const { phase, history, pending, stale, online, service, ...context } = useTankings();
-  const { allHistory, queue, vehicles, vehicle, idOf } = context;
+  const { allHistory, queue, vehicles, vehicle, idOf, orphan } = context;
   const [year, setYear] = useState('');
   const [month, setMonth] = useState('');
   const [editing, setEditing] = useState(null);
@@ -55,7 +55,8 @@ export default function HistoryPage() {
 
   // Con varios activos, un tanqueo mal asignado se puede pasar a otro.
   const active = activeVehicles(vehicles ?? []);
-  const movable = active.length > 1 && !vehicle?.archivedAt;
+  const lost = editing?.status && orphan(editing);
+  const movable = lost || (active.length > 1 && !vehicle?.archivedAt);
 
   function content() {
     if (route.length === 0) {
@@ -142,7 +143,7 @@ export default function HistoryPage() {
               date: editing.date,
               odometer: String(editing.odometer),
               amount: amountText(editing.amountCents),
-              ...(movable && { vehicleId: idOf(editing) }),
+              ...(movable && { vehicleId: lost ? vehicle?.id : idOf(editing) }),
             }}
             others={movable ? [...allHistory, ...queue.map((item) => item.tanking)] : route}
             vehicles={movable ? active : undefined}
