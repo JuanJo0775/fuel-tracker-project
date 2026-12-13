@@ -147,3 +147,46 @@ describe.skipIf(!configured)('repositorio de tanqueos', () => {
     expect(await repository.insertMany([good], owner.id)).toHaveLength(1);
   });
 });
+
+describe.skipIf(!configured)('vehículos', () => {
+  let a;
+  let b;
+  const car = randomUUID();
+
+  beforeAll(async () => {
+    const admin = newClient(serviceKey);
+    a = await createUser(admin);
+    b = await createUser(admin);
+  });
+
+  test('un tanqueo sin vehículo crea uno y lo usa', async () => {
+    const { data, error } = await a.client.from('tankings').insert(row()).select('vehicle_id');
+    expect(error).toBeNull();
+    const vehicles = await a.client.from('vehicles').select('id, name, plate');
+    expect(vehicles.data).toEqual([{ id: data[0].vehicle_id, name: 'Mi vehículo', plate: null }]);
+  });
+
+  test('cada cuenta ve y cambia solo sus vehículos', async () => {
+    const insert = await a.client.from('vehicles').insert({ id: car, name: 'Moto', type: 'moto' });
+    expect(insert.error).toBeNull();
+    expect((await b.client.from('vehicles').select('id')).data).toEqual([]);
+    const update = await b.client.from('vehicles').update({ name: 'x' }).eq('id', car).select();
+    const remove = await b.client.from('vehicles').delete().eq('id', car).select();
+    expect([update.data, remove.data]).toEqual([[], []]);
+  });
+
+  test('no se puede usar el vehículo de otra cuenta', async () => {
+    const { error } = await b.client.from('tankings').insert(row({ vehicle_id: car }));
+    expect(error?.code).toBe('23503');
+  });
+
+  test('no se borra un vehículo con tanqueos; sin ellos sí', async () => {
+    const saved = await a.client
+      .from('tankings')
+      .insert(row({ vehicle_id: car }))
+      .select('id');
+    expect((await a.client.from('vehicles').delete().eq('id', car)).error?.code).toBe('23503');
+    await a.client.from('tankings').delete().eq('id', saved.data[0].id);
+    expect((await a.client.from('vehicles').delete().eq('id', car).select()).data).toHaveLength(1);
+  });
+});

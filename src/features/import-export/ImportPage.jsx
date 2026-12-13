@@ -18,7 +18,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const tankingsText = (n) => count(n, 'tanqueo', 'tanqueos');
 
 export default function ImportPage() {
-  const { history, pending, phase, online, service } = useTankings();
+  const { history, pending, vehicle, phase, online, service } = useTankings();
   const [file, setFile] = useState(null);
   const [mapping, setMapping] = useState({});
   const [chosen, setChosen] = useState({});
@@ -77,7 +77,13 @@ export default function ImportPage() {
     running.current = true;
     setStage('importando');
     setFailure(null);
-    const values = unconfirmed ?? selected.map((row) => ({ id: idFor(row.line), ...row.value }));
+    const values =
+      unconfirmed ??
+      selected.map((row) => ({
+        id: idFor(row.line),
+        ...row.value,
+        ...(vehicle && { vehicleId: vehicle.id }),
+      }));
     try {
       await service.importMany(values);
       setImported(values.length);
@@ -127,17 +133,17 @@ export default function ImportPage() {
         <BackLink fallback="/historial" />
         <h1 className="text-2xl font-bold">Importar tanqueos</h1>
         <p className="text-suave">
-          Un archivo CSV con fecha (DD/MM/AAAA), kilometraje y valor. Nada se guarda hasta que
-          confirmes.
+          Un archivo CSV o JSON con fecha (DD/MM/AAAA), kilometraje y valor. Nada se guarda hasta
+          que confirmes.
         </p>
       </div>
       {!online && <p>Para importar necesitas conexión.</p>}
       {online && phase !== 'listo' && <p>Esperando tu historial para detectar duplicados…</p>}
       <label className="block">
-        <span className="mb-1 block text-suave">Archivo CSV</span>
+        <span className="mb-1 block text-suave">Archivo CSV o JSON</span>
         <input
           type="file"
-          accept=".csv,text/csv,text/plain"
+          accept=".csv,.json,text/csv,text/plain,application/json"
           className="campo text-base"
           disabled={blocked || stage !== 'eligiendo'}
           onChange={choose}

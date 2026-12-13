@@ -31,7 +31,7 @@ async function open(path = '/#/historial/importar', tankings = fakeTankings(save
 async function choose(text) {
   const file = new File([text], 'historial.csv', { type: 'text/csv' });
   await act(async () => {
-    fireEvent.change(screen.getByLabelText('Archivo CSV'), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText('Archivo CSV o JSON'), { target: { files: [file] } });
   });
   await act(async () => new Promise((done) => setTimeout(done, 20)));
 }
@@ -113,7 +113,7 @@ describe('importar', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     await open();
     expect(screen.getByText('Para importar necesitas conexión.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Archivo CSV')).toBeDisabled();
+    expect(screen.getByLabelText('Archivo CSV o JSON')).toBeDisabled();
   });
 });
 
@@ -121,7 +121,7 @@ describe('exportar', () => {
   test('desde el historial descarga CSV y JSON y lo confirma', async () => {
     await open('/#/historial');
     await click('Exportar CSV');
-    expect(files.download.mock.calls[0][0]).toMatch(/^fuel-tracker-\d{4}-\d\d-\d\d\.csv$/);
+    expect(files.download.mock.calls[0][0]).toMatch(/^fuel-tracker-ABC123-\d{4}-\d\d-\d\d\.csv$/);
     expect(files.download.mock.calls[0][1]).toContain('2026-03-05;100;1000');
     await click('Exportar JSON');
     expect(files.download.mock.calls[1][0]).toMatch(/\.json$/);

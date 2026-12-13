@@ -30,3 +30,11 @@ Intervalo que no se cuenta porque sigue a uno inválido, hasta corregir el dato.
 ## Gasto por kilómetro
 Valores de los tanqueos que cierran intervalos válidos, divididos entre sus kilómetros. Estimación.
 Avoid: consumo, rendimiento.
+
+## Vehículo
+Carro o moto de la cuenta, con nombre y placa. Cada tanqueo es de uno. En código, `vehicle`.
+Avoid: automóvil, auto.
+
+## Archivado
+Vehículo que ya no se usa: sale del selector y conserva su historial.
+Avoid: eliminado, inactivo.

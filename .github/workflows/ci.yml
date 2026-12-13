@@ -28,6 +28,13 @@ jobs:
         with:
           version: 3.4.0
       - run: supabase start -x studio,imgproxy,mailpit,logflare,vector,edge-runtime,storage-api,realtime,postgres-meta,supavisor
+      - name: Ensayo de la migración de vehículos sobre datos existentes
+        run: |
+          eval "$(supabase status -o env)"
+          supabase db reset --version 20261130000000
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/integration/backfill_seed.sql
+          supabase migration up
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/integration/backfill_check.sql
       - name: Variables del Supabase temporal
         run: |
           eval "$(supabase status -o env)"

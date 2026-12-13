@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Aplicación web personal para registrar tanqueos y consultar gasto y kilometraje de un vehículo, desde
+Aplicación web personal para registrar tanqueos y consultar gasto y kilometraje de sus vehículos, desde
 el celular y el computador. Reemplaza anotaciones dispersas.
 
 ## Users

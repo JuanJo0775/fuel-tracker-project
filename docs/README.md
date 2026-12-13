@@ -25,6 +25,7 @@ Si el SDD y un diseño en `superpowers/specs/` se contradicen, manda el diseño.
 | 5 | Resumen, análisis mensual y gráficos | Hecha |
 | 6 | Importar y exportar | Hecha |
 | Extra | Selectores propios, gráficas por periodo, tamaños de pantalla y de letra, icono por color, esqueletos y pantalla de carga | Hecho |
+| Extra | Varios vehículos con archivo e importación en JSON | Hecho |
 | 7 | Verificación final contra el SDD §21 | Pendiente |
 
 Las fases 4b, 5 y los extras se hicieron sin plan escrito, sobre el SDD y pedidos directos; sus
@@ -41,6 +42,7 @@ decisiones están en los diseños de `superpowers/specs/`.
 | Tramos inválidos | Si el kilometraje baja, ese tramo y el siguiente se excluyen del cálculo |
 | Gasto por km | Solo los valores de tanqueos que cierran un tramo válido; es una estimación |
 | Avisos | Kilometraje menor que el anterior, mayor que el siguiente o salto de más de 2.000 km: avisa, no bloquea |
+| Vehículos | Varios por cuenta, con cifras separadas y archivo; ADR 0004 |
 | Sin conexión | ADR 0002 |
 | Pausa de Supabase | ADR 0003 |
 | Seguridad de claves | Solo clave publicable en el navegador; el despliegue rechaza otro valor |

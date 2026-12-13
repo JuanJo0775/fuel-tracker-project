@@ -17,6 +17,19 @@ export function toCsv(list) {
   return `\uFEFF${['Fecha;Kilometraje;Valor', ...lines].join('\r\n')}\r\n`;
 }
 
-export const toJson = (list) => `${JSON.stringify(plain(list), null, 2)}\n`;
+const about = (vehicle) => ({
+  tipo: vehicle.type,
+  nombre: vehicle.name,
+  placa: vehicle.plate ?? null,
+  marca: vehicle.brand ?? null,
+  modelo: vehicle.model ?? null,
+  ano: vehicle.year ?? null,
+});
 
-export const exportName = (extension, today) => `fuel-tracker-${today}.${extension}`;
+export function toJson(list, vehicle) {
+  const content = { vehiculo: vehicle ? about(vehicle) : null, tanqueos: plain(list) };
+  return `${JSON.stringify(content, null, 2)}\n`;
+}
+
+export const exportName = (extension, today, plate) =>
+  `${['fuel-tracker', plate, today].filter(Boolean).join('-')}.${extension}`;

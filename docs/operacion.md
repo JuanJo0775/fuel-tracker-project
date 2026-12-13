@@ -35,11 +35,31 @@ Reglas:
 ## Base de datos
 
 - El esquema está en `supabase/migrations/`; se aplica en orden en el SQL Editor.
-- La tabla `tankings` tiene seguridad por filas: cada usuario solo ve y cambia lo suyo; `anon` no
-  tiene permisos sobre ella. La función `keepalive()` solo devuelve `ok` y es lo único que `anon`
+- Las tablas `tankings` y `vehicles` tienen seguridad por filas: cada usuario solo ve y cambia lo suyo; `anon` no
+  tiene permisos sobre ellas. La función `keepalive()` solo devuelve `ok` y es lo único que `anon`
   puede ejecutar.
 - Cambiar el esquema: nueva migración en el repositorio y aplicarla en producción **a mano**, tras
   revisar que las pruebas de seguridad pasan en CI.
+
+### Vehículos (migración 20261212000000)
+
+Antes de aplicarla, copia de los tanqueos fuera del esquema expuesto:
+
+```sql
+create schema if not exists respaldo;
+create table respaldo.tankings_20261212 as table public.tankings;
+```
+
+Reversa (deja los tanqueos como estaban; primero hay que volver a la app anterior):
+
+```sql
+drop trigger tankings_assign_vehicle on public.tankings;
+drop function public.assign_vehicle();
+alter table public.tankings drop column vehicle_id;
+drop table public.vehicles;
+```
+
+Cuando la versión nueva lleve un tiempo sin problemas: `drop schema respaldo cascade;`.
 
 ## Mantener activo el proyecto gratuito
 
