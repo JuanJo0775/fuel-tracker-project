@@ -290,3 +290,79 @@ describe('importar', () => {
     await expect(t.service.importMany(batch)).rejects.toMatchObject({ code: 'duplicado' });
   });
 });
+
+describe('vehículos', () => {
+  const vehicle = (changes) => ({
+    id: 'v1',
+    type: 'carro',
+    name: 'Carro',
+    createdAt: '2026-01-01',
+    archivedAt: null,
+    ...changes,
+  });
+
+  function withVehicles(list = [vehicle()], name = `db-${++database}`) {
+    const vehicleRepository = {
+      list: vi.fn(async () => list),
+      insert: vi.fn(async (value) => ({ ...value, createdAt: '2026-02-01', archivedAt: null })),
+      update: vi.fn(async (id, values) => ({ ...list.find((v) => v.id === id), ...values })),
+      remove: vi.fn(async () => {}),
+    };
+    const repository = fakeRepository();
+    const store = createLocalStore(name);
+    const service = createTankingService({ repository, vehicleRepository, store, userId: 'u1' });
+    let state;
+    service.subscribe((next) => (state = next));
+    return { service, repository, vehicleRepository, store, name, state: () => state };
+  }
+
+  test('se cargan, quedan en el dispositivo y sirven sin conexión', async () => {
+    const online = withVehicles();
+    await online.service.load();
+    const offline = withVehicles([], online.name);
+    offline.repository.list.mockRejectedValue(fail('conexion'));
+    await offline.service.load();
+    expect(offline.state().vehicles).toEqual([vehicle()]);
+  });
+
+  test('sin conexión y sin copia no se sabe cuáles hay', async () => {
+    const t = withVehicles();
+    t.vehicleRepository.list.mockRejectedValue(fail('conexion'));
+    await t.service.load();
+    expect(t.state().vehicles).toBeNull();
+    await expect(t.service.register(value('a'))).resolves.toBe('enviado');
+  });
+
+  test('crear, archivar y reactivar', async () => {
+    const t = withVehicles();
+    await t.service.load();
+    await t.service.saveVehicle({ id: 'v2', type: 'moto', name: 'Moto' });
+    expect(ids(t.state().vehicles)).toEqual(['v1', 'v2']);
+    await t.service.setArchived('v1', true);
+    expect(t.state().vehicles[0].archivedAt).toBeTruthy();
+    await t.service.setArchived('v1', false);
+    expect(t.state().vehicles[0].archivedAt).toBeNull();
+  });
+
+  test('reintentar un alta que ya llegó no falla; una placa repetida sí', async () => {
+    const t = withVehicles();
+    await t.service.load();
+    t.vehicleRepository.insert.mockRejectedValue(fail('duplicado'));
+    await expect(t.service.saveVehicle({ id: 'v2', name: 'Moto' })).rejects.toMatchObject({
+      code: 'duplicado',
+    });
+    t.vehicleRepository.list.mockResolvedValue([vehicle(), vehicle({ id: 'v2' })]);
+    t.vehicleRepository.update.mockResolvedValue(vehicle({ id: 'v2', name: 'Moto' }));
+    await t.service.saveVehicle({ id: 'v2', name: 'Moto' });
+    expect(ids(t.state().vehicles)).toEqual(['v1', 'v2']);
+  });
+
+  test('no se elimina un vehículo con tanqueos por enviar', async () => {
+    const t = withVehicles();
+    await t.service.load();
+    t.repository.insert.mockRejectedValue(fail('conexion'));
+    await t.service.register({ ...value('a'), vehicleId: 'v1' });
+    await expect(t.service.removeVehicle('v1')).rejects.toMatchObject({ code: 'pendientes' });
+    expect(t.vehicleRepository.remove).not.toHaveBeenCalled();
+  });
+});

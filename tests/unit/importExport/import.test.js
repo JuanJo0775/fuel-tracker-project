@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { toCsv, toJson, exportName } from '../../../src/domain/export/serialize.js';
 import { guessColumns } from '../../../src/domain/import/columns.js';
 import { parseDate, reviewRows } from '../../../src/domain/import/rows.js';
-import { readCsv } from '../../../src/infrastructure/files/csv.js';
+import { readCsv, readJson } from '../../../src/infrastructure/files/csv.js';
 import { tanking } from '../domain/tanking.js';
 
 const today = '2026-11-30';
@@ -100,11 +100,46 @@ describe('exportación', () => {
     expect(toCsv(list)).toBe(
       '\uFEFFFecha;Kilometraje;Valor\r\n2026-03-05;100;1000\r\n2026-03-06;200;150000,5\r\n',
     );
-    expect(JSON.parse(toJson(list))).toEqual([
-      { fecha: '2026-03-05', kilometraje: 100, valor: 1000 },
-      { fecha: '2026-03-06', kilometraje: 200, valor: 150000.5 },
+    const vehicle = { id: 'x', type: 'moto', name: 'Moto', plate: 'ABC12D', year: 2024 };
+    expect(JSON.parse(toJson(list, vehicle))).toEqual({
+      vehiculo: {
+        tipo: 'moto',
+        nombre: 'Moto',
+        placa: 'ABC12D',
+        marca: null,
+        modelo: null,
+        ano: 2024,
+      },
+      tanqueos: [
+        { fecha: '2026-03-05', kilometraje: 100, valor: 1000 },
+        { fecha: '2026-03-06', kilometraje: 200, valor: 150000.5 },
+      ],
+    });
+    expect(exportName('csv', today, 'ABC12D')).toBe('fuel-tracker-ABC12D-2026-11-30.csv');
+    expect(exportName('csv', today, null)).toBe('fuel-tracker-2026-11-30.csv');
+  });
+
+  test.each([
+    ['lo que exporta la app', toJson(list, { type: 'carro', name: 'Carro', plate: null })],
+    ['una lista simple', JSON.stringify(JSON.parse(toJson(list)).tanqueos)],
+  ])('se puede importar en JSON %s', (_, text) => {
+    const { headers, rows, lines } = readJson(text);
+    const result = reviewRows(rows, guessColumns(headers), { existing: [], today, lines });
+    expect(result.map((row) => row.value)).toEqual([
+      { date: '2026-03-05', odometer: 100, amountCents: 100000 },
+      { date: '2026-03-06', odometer: 200, amountCents: 15000050 },
     ]);
-    expect(exportName('csv', today)).toBe('fuel-tracker-2026-11-30.csv');
+  });
+
+  test.each([
+    ['texto que no es JSON', '{', /no es un JSON válido/],
+    ['sin lista', '{"a":1}', /no contiene una lista/],
+    ['lista vacía', '[]', /no tiene registros/],
+    ['elementos que no son objetos', '[1,2]', /no tiene registros/],
+    ['menos de tres datos', '[{"fecha":"2026-01-01"}]', /fecha, kilometraje y valor/],
+    ['demasiadas filas', JSON.stringify(Array(5001).fill({ a: 1, b: 2, c: 3 })), /5\.000/],
+  ])('rechaza JSON con %s', (_, text, message) => {
+    expect(() => readJson(text)).toThrow(message);
   });
 
   test('lo exportado se puede volver a importar sin cambios', () => {

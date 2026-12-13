@@ -28,15 +28,41 @@ export function readCsv(text) {
   return { headers, rows, lines };
 }
 
+// El JSON que exporta la app o una lista de objetos: se entrega con la misma forma que el CSV.
+export function readJson(text) {
+  let data;
+  try {
+    data = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    throw new FileError('El archivo no es un JSON válido.');
+  }
+  const list = Array.isArray(data) ? data : data?.tanqueos;
+  if (!Array.isArray(list)) throw new FileError('El archivo no contiene una lista de tanqueos.');
+  const records = list
+    .map((item, index) => ({ item, line: index + 1 }))
+    .filter(({ item }) => item && typeof item === 'object' && !Array.isArray(item));
+  if (records.length === 0) throw new FileError('El archivo no tiene registros.');
+  if (list.length > MAX_ROWS) throw new FileError('El archivo tiene más de 5.000 filas.');
+  const headers = [...new Set(records.flatMap(({ item }) => Object.keys(item)))];
+  if (headers.length < 3) throw new FileError('Cada registro necesita fecha, kilometraje y valor.');
+  // Los números van con coma decimal, que es como los lee la revisión.
+  const cell = (value) =>
+    typeof value === 'number' ? String(value).replace('.', ',') : String(value ?? '');
+  const rows = records.map(({ item }) => headers.map((header) => cell(item[header])));
+  return { headers, rows, lines: records.map(({ line }) => line) };
+}
+
 // Excel en Windows suele guardar en Windows-1252: se reintenta si UTF-8 no sirve.
 export async function readFile(file) {
   const bytes = await file.arrayBuffer();
+  const read = /\.json$/i.test(file.name) ? readJson : readCsv;
+  let text;
   try {
-    return readCsv(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  } catch (error) {
-    if (error instanceof FileError) throw error;
-    return readCsv(new TextDecoder('windows-1252').decode(bytes));
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    text = new TextDecoder('windows-1252').decode(bytes);
   }
+  return read(text);
 }
 
 const KEEP_MS = 60_000;

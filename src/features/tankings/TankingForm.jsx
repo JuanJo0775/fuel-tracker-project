@@ -2,10 +2,12 @@ import { Banknote, Calendar, Fuel } from 'lucide-react';
 import { useRef, useState } from 'react';
 import AmountField from '../../components/ui/AmountField.jsx';
 import Field from '../../components/ui/Field.jsx';
+import Select from '../../components/ui/Select.jsx';
 import { isValidDate, todayInBogota } from '../../domain/shared/dates.js';
 import { consistencyWarnings, sortTankings } from '../../domain/tankings/calculations.js';
 import { validateTanking } from '../../domain/tankings/validations.js';
 import { formatDate, formatKm } from '../../lib/formatters.js';
+import { vehicleLabel } from '../vehicles/labels.js';
 import Odometer from './Odometer.jsx';
 
 const warningTexts = {
@@ -35,7 +37,8 @@ function Segment({ odometer, date, others }) {
   );
 }
 
-export default function TankingForm({ initial, others, onSubmit, submitLabel, secondary }) {
+export default function TankingForm(props) {
+  const { initial, others, onSubmit, submitLabel, secondary, vehicles, idOf } = props;
   const [values, setValues] = useState({
     date: todayInBogota(),
     odometer: '',
@@ -47,7 +50,10 @@ export default function TankingForm({ initial, others, onSubmit, submitLabel, se
   const [failure, setFailure] = useState(null);
   const [saving, setSaving] = useState(false);
   const running = useRef(false);
-  const neighbours = others.filter((other) => other.id !== initial?.id);
+  // Solo se compara contra los tanqueos del vehículo al que pertenece.
+  const neighbours = others.filter(
+    (other) => other.id !== initial?.id && (!vehicles || idOf(other) === values.vehicleId),
+  );
 
   function change(field, value) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -64,7 +70,7 @@ export default function TankingForm({ initial, others, onSubmit, submitLabel, se
 
     // El primer envío con un dato raro solo avisa; el segundo lo guarda tal cual.
     if (warnings.length === 0) {
-      const found = consistencyWarnings({ ...result.value, id: initial?.id }, others);
+      const found = consistencyWarnings({ ...result.value, id: initial?.id }, neighbours);
       if (found.length > 0) {
         setWarnings(found);
         return;
@@ -74,7 +80,7 @@ export default function TankingForm({ initial, others, onSubmit, submitLabel, se
     running.current = true;
     setSaving(true);
     try {
-      await onSubmit(result.value);
+      await onSubmit(vehicles ? { ...result.value, vehicleId: values.vehicleId } : result.value);
     } catch (error) {
       console.warn(error);
       setFailure(
@@ -90,6 +96,14 @@ export default function TankingForm({ initial, others, onSubmit, submitLabel, se
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      {vehicles && (
+        <Select
+          label="Pertenece a"
+          value={values.vehicleId}
+          onChange={(vehicleId) => change('vehicleId', vehicleId)}
+          options={vehicles.map((v) => ({ value: v.id, label: vehicleLabel(v) }))}
+        />
+      )}
       <Odometer
         value={values.odometer}
         error={errors.odometer}

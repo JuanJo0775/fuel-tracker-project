@@ -1,37 +1,10 @@
 import { centsFromDecimal, decimalFromCents } from '../../domain/shared/money.js';
+import { run, single } from './query.js';
+
+export { RepositoryError } from './query.js';
 
 const PAGE = 1000; // Límite de filas por consulta de Supabase.
-const COLUMNS = 'id, date, odometer, amount, created_at';
-
-export class RepositoryError extends Error {
-  constructor(code, cause) {
-    super(code, { cause });
-    this.code = code;
-  }
-}
-
-function errorCode(error, status) {
-  if (error.code === '23505') return 'duplicado';
-  if (/^2[23]/.test(error.code ?? '')) return 'rechazado';
-  if (status === 401 || status === 403 || ['42501', 'PGRST301'].includes(error.code)) {
-    return 'sesion';
-  }
-  if (!status || status === 429 || status >= 500) return 'conexion';
-  return 'desconocido';
-}
-
-async function run(query) {
-  let result;
-  try {
-    result = await query;
-  } catch (error) {
-    throw new RepositoryError('conexion', error);
-  }
-  if (result.error) {
-    throw new RepositoryError(errorCode(result.error, result.status), result.error);
-  }
-  return result.data;
-}
+const COLUMNS = 'id, date, odometer, amount, created_at, vehicle_id';
 
 const toTanking = (row) => ({
   id: row.id,
@@ -39,19 +12,15 @@ const toTanking = (row) => ({
   odometer: Number(row.odometer),
   amountCents: centsFromDecimal(row.amount),
   createdAt: row.created_at,
+  ...(row.vehicle_id && { vehicleId: row.vehicle_id }),
 });
 
-const toRow = ({ date, odometer, amountCents }) => ({
+const toRow = ({ date, odometer, amountCents, vehicleId }) => ({
   date,
   odometer,
   amount: decimalFromCents(amountCents),
+  ...(vehicleId && { vehicle_id: vehicleId }),
 });
-
-function single(rows) {
-  // Sin filas: el registro ya no existe o no es del usuario.
-  if (!rows?.length) throw new RepositoryError('rechazado');
-  return rows[0];
-}
 
 export function createTankingRepository(client) {
   const table = () => client.from('tankings');

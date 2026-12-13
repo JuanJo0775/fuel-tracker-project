@@ -11,14 +11,14 @@ const formats = [
   ['JSON', 'json', 'application/json', toJson],
 ];
 
-export default function ExportBar({ history }) {
+export default function ExportBar({ history, vehicle }) {
   const [message, setMessage] = useState(null);
 
   async function save([, extension, type, serialize]) {
-    const name = exportName(extension, todayInBogota());
+    const name = exportName(extension, todayInBogota(), vehicle?.plate);
     try {
       const share = device() === 'ios';
-      const result = await download(name, serialize(history), type, { share });
+      const result = await download(name, serialize(history, vehicle), type, { share });
       if (result === 'cancelado') return setMessage(null);
       const where = result === 'descargado' ? ' Búscalo en tus descargas.' : '';
       setMessage({ role: 'status', text: `Archivo listo: ${name}.${where}` });

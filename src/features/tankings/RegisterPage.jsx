@@ -8,7 +8,7 @@ const results = {
 };
 
 export default function RegisterPage() {
-  const { history, pending, service } = useTankings();
+  const { history, pending, vehicle, service } = useTankings();
   // El identificador nace con el formulario: reintentar no duplica el registro.
   const [id, setId] = useState(() => crypto.randomUUID());
   const [result, setResult] = useState(null);
@@ -20,7 +20,11 @@ export default function RegisterPage() {
 
   async function save(value) {
     setResult(null);
-    const status = await service.register({ id, ...value });
+    const status = await service.register({
+      id,
+      ...value,
+      ...(vehicle && { vehicleId: vehicle.id }),
+    });
     setId(crypto.randomUUID());
     setResult(status);
   }

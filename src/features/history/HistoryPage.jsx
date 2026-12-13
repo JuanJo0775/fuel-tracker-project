@@ -6,6 +6,7 @@ import { HistorySkeleton } from '../../components/ui/Loading.jsx';
 import Select from '../../components/ui/Select.jsx';
 import { amountText, formatDate } from '../../lib/formatters.js';
 import ExportBar from '../import-export/ExportBar.jsx';
+import { activeVehicles } from '../../domain/vehicles/vehicles.js';
 import TankingForm from '../tankings/TankingForm.jsx';
 import { useTankings } from '../tankings/useTankings.js';
 import { buildRoute } from './route.js';
@@ -17,7 +18,8 @@ const MONTHS =
   );
 
 export default function HistoryPage() {
-  const { phase, history, pending, stale, online, service } = useTankings();
+  const { phase, history, pending, stale, online, service, ...context } = useTankings();
+  const { allHistory, queue, vehicles, vehicle, idOf } = context;
   const [year, setYear] = useState('');
   const [month, setMonth] = useState('');
   const [editing, setEditing] = useState(null);
@@ -50,6 +52,10 @@ export default function HistoryPage() {
     await (editing.status ? service.correct(editing.id, value) : service.update(editing.id, value));
     setEditing(null);
   }
+
+  // Con varios activos, un tanqueo mal asignado se puede pasar a otro.
+  const active = activeVehicles(vehicles ?? []);
+  const movable = active.length > 1 && !vehicle?.archivedAt;
 
   function content() {
     if (route.length === 0) {
@@ -126,7 +132,7 @@ export default function HistoryPage() {
           {failure}
         </p>
       )}
-      {phase === 'listo' && <ExportBar history={history} />}
+      {phase === 'listo' && <ExportBar history={history} vehicle={vehicle} />}
       {content()}
       {editing && (
         <Dialog title="Editar tanqueo" onClose={() => setEditing(null)}>
@@ -136,8 +142,11 @@ export default function HistoryPage() {
               date: editing.date,
               odometer: String(editing.odometer),
               amount: amountText(editing.amountCents),
+              ...(movable && { vehicleId: idOf(editing) }),
             }}
-            others={route}
+            others={movable ? [...allHistory, ...queue.map((item) => item.tanking)] : route}
+            vehicles={movable ? active : undefined}
+            idOf={idOf}
             onSubmit={saveEdit}
             submitLabel="Guardar cambios"
             secondary={

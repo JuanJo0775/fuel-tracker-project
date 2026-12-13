@@ -11,3 +11,4 @@
 | importar-exportar | src/features/import-export/**, src/domain/import/**, src/domain/export/**, src/infrastructure/files/** | - | SDD RF-07, RF-08, §14 |
 | app-instalable | src/features/pwa/**, src/features/legal/**, public/**, vite.config.* | 0002 | spec PWA |
 | apariencia | src/features/appearance/**, src/features/settings/**, src/styles/**, src/components/** | - | spec diseño visual |
+| vehiculos | src/features/vehicles/**, src/domain/vehicles/** | 0004 | spec vehículos |

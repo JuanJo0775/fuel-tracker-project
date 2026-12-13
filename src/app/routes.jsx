@@ -14,6 +14,8 @@ import ImportPage from '../features/import-export/ImportPage.jsx';
 import SettingsPage from '../features/settings/SettingsPage.jsx';
 import RegisterPage from '../features/tankings/RegisterPage.jsx';
 import TankingsProvider from '../features/tankings/TankingsProvider.jsx';
+import VehicleGate from '../features/vehicles/VehicleGate.jsx';
+import VehiclesPage from '../features/vehicles/VehiclesPage.jsx';
 
 export default function AppRoutes({ createTankings }) {
   const { status } = useAuth();
@@ -36,10 +38,13 @@ export default function AppRoutes({ createTankings }) {
             </TankingsProvider>
           }
         >
-          <Route path="/" element={<SummaryPage />} />
-          <Route path="/registrar" element={<RegisterPage />} />
-          <Route path="/historial" element={<HistoryPage />} />
-          <Route path="/historial/importar" element={<ImportPage />} />
+          <Route element={<VehicleGate />}>
+            <Route path="/" element={<SummaryPage />} />
+            <Route path="/registrar" element={<RegisterPage />} />
+            <Route path="/historial" element={<HistoryPage />} />
+            <Route path="/historial/importar" element={<ImportPage />} />
+          </Route>
+          <Route path="/ajustes/vehiculos" element={<VehiclesPage />} />
           <Route path="/ajustes" element={<SettingsPage />} />
           <Route path="/ajustes/app" element={<AppGuidePage />} />
         </Route>

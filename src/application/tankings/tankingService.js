@@ -1,12 +1,22 @@
+import { vehicleIdOf } from '../../domain/vehicles/vehicles.js';
+
 // Decide qué se envía y cuándo. El repositorio y la copia local se reciben desde fuera.
 export function createTankingService({
   repository,
   store,
   userId,
+  vehicleRepository = { list: async () => null },
   now = () => new Date().toISOString(),
   waitMs = 6000,
 }) {
-  let state = { phase: 'cargando', history: [], pending: [], stale: false, needsSession: false };
+  let state = {
+    phase: 'cargando',
+    history: [],
+    pending: [],
+    vehicles: null, // null: todavía no se sabe cuáles hay.
+    stale: false,
+    needsSession: false,
+  };
   const listeners = new Set();
   let running = null;
   let requested = false;
@@ -40,12 +50,31 @@ export function createTankingService({
 
   const without = (id) => state.history.filter((tanking) => tanking.id !== id);
 
+  async function setVehicles(vehicles) {
+    publish({ vehicles });
+    await local(() => store.saveVehicles(userId, vehicles));
+  }
+
+  // El cambio ya está en el servidor: se refleja sin esperar otra lectura.
+  async function keep(vehicle) {
+    writes += 1;
+    const others = (state.vehicles ?? []).filter((other) => other.id !== vehicle.id);
+    const byAge = (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
+    await setVehicles([...others, vehicle].sort(byAge));
+  }
+
   async function accept(tanking) {
     if (closed) return;
     writes += 1;
     await setHistory([...without(tanking.id), tanking], { needsSession: false });
     await store.deletePending(userId, tanking.id);
     await refreshPending();
+    // La base pudo crear un vehículo al recibir un tanqueo que no lo traía.
+    const unknown = state.vehicles && !state.vehicles.some((v) => v.id === tanking.vehicleId);
+    if (tanking.vehicleId && unknown) {
+      const vehicles = await local(() => vehicleRepository.list());
+      if (vehicles) await setVehicles(vehicles);
+    }
   }
 
   // Un id repetido significa que ya llegó: se igualan sus valores, por si se corrigieron después.
@@ -113,15 +142,19 @@ export function createTankingService({
     async load() {
       await refreshPending();
       const copy = await local(() => store.readHistory(userId));
+      const cached = await local(() => store.readVehicles(userId));
+      if (cached && state.vehicles === null) publish({ vehicles: cached });
       if (copy && state.phase !== 'listo') publish({ history: copy, phase: 'listo', stale: true });
       try {
         let history;
+        let vehicles;
         let before;
         do {
           before = writes;
-          history = await repository.list();
+          [history, vehicles] = await Promise.all([repository.list(), vehicleRepository.list()]);
         } while (before !== writes && !closed);
         if (!closed) {
+          if (vehicles) await setVehicles(vehicles);
           await setHistory(history, { phase: 'listo', stale: false, needsSession: false });
         }
       } catch (error) {
@@ -192,12 +225,42 @@ export function createTankingService({
       await setHistory(without(id));
     },
 
+    async saveVehicle(vehicle) {
+      if (state.vehicles?.some((other) => other.id === vehicle.id)) {
+        return keep(await vehicleRepository.update(vehicle.id, vehicle));
+      }
+      try {
+        return await keep(await vehicleRepository.insert(vehicle, userId));
+      } catch (error) {
+        if (error.code !== 'duplicado') throw error;
+        // Puede ser la placa de otro, o este mismo que ya había llegado.
+        const current = await vehicleRepository.list();
+        if (!current.some((other) => other.id === vehicle.id)) throw error;
+        return keep(await vehicleRepository.update(vehicle.id, vehicle));
+      }
+    },
+
+    async setArchived(id, archived) {
+      const archivedAt = archived ? now() : null;
+      await keep(await vehicleRepository.update(id, { archivedAt }));
+    },
+
+    async removeVehicle(id) {
+      const items = await local(() => store.listPending(userId), state.pending);
+      if (items.some((item) => vehicleIdOf(item.tanking, state.vehicles ?? []) === id)) {
+        throw Object.assign(new Error('pendientes'), { code: 'pendientes' });
+      }
+      await vehicleRepository.remove(id);
+      writes += 1;
+      await setVehicles(state.vehicles.filter((vehicle) => vehicle.id !== id));
+    },
+
     // Tras limpiar, nada de lo que estuviera en curso vuelve a escribir en el dispositivo.
     async clear() {
       closed = true;
       await running;
       await local(() => store.clearUser(userId));
-      publish({ history: [], pending: [] });
+      publish({ history: [], pending: [], vehicles: null });
     },
 
     // Si al final no se pudo cerrar la sesión, el servicio vuelve a funcionar.
