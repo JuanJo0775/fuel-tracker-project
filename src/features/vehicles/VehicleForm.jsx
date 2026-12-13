@@ -59,7 +59,7 @@ export default function VehicleForm({ initial, onDone, submitLabel, secondary })
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-3">
-      <fieldset className="flex flex-wrap gap-2">
+      <fieldset className="flex min-w-0 flex-wrap gap-2">
         <legend className="mb-2 text-suave">Tipo</legend>
         {[
           ['carro', 'Carro'],
