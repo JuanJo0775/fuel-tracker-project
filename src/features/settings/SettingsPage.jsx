@@ -33,7 +33,7 @@ function Row({ to, title, detail }) {
 
 export default function SettingsPage() {
   const { repository, session } = useAuth();
-  const { service, pending: queue } = useTankings();
+  const { service, queue, vehicle } = useTankings();
   const { pending, error, submit } = useSubmit();
   const [asking, setAsking] = useState(false);
   const installed = isInstalled();
@@ -55,6 +55,13 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-bold">Ajustes</h1>
+      <Section id="vehiculos" title="Vehículos">
+        <Row
+          to="/ajustes/vehiculos"
+          title="Administrar vehículos"
+          detail={vehicle ? `En uso: ${vehicle.name}` : 'Agregar, editar y archivar.'}
+        />
+      </Section>
       <AppearancePanel />
       <Section id="app" title="La app">
         <Row

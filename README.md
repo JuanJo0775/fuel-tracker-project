@@ -9,6 +9,8 @@ Estado: terminada la primera versión; solo falta la verificación final de `doc
 
 ## Qué hace
 
+- **Vehículos:** carros y motos con nombre, placa, marca, modelo y año; cada uno con su historial y
+  sus cifras. Con uno se entra directo; con varios se elige y se recuerda. Se pueden archivar.
 - **Registrar:** kilometraje en un odómetro, valor (los puntos de miles aparecen solos) y fecha. Avisa
   si el kilometraje no cuadra con los vecinos, sin bloquear. Sin conexión queda «por enviar» y se
   envía solo al volver la señal.
@@ -16,7 +18,7 @@ Estado: terminada la primera versión; solo falta la verificación final de `doc
   mes, edición y borrado (estos requieren conexión).
 - **Resumen:** indicadores históricos, análisis por mes con comparación y tres gráficos por periodo
   (6 o 12 meses recientes, o un año), con la tabla completa.
-- **Importar y exportar** (en Historial): CSV con fecha, kilometraje y valor. Se revisa antes de
+- **Importar y exportar** (en Historial): CSV o JSON con fecha, kilometraje y valor, al vehículo elegido. Se revisa antes de
   guardar, los posibles duplicados quedan desmarcados y entra todo o nada. Exporta CSV y JSON.
 - **Ajustes:** seis colores, modo claro, oscuro o automático, instalar o desinstalar la app,
   privacidad, contraseña y cerrar sesión.

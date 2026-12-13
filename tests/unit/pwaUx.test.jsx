@@ -131,6 +131,7 @@ describe('ajustes y avisos', () => {
   test('ordena las secciones', async () => {
     await open({ path: '/#/ajustes' });
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Vehículos',
       'Apariencia',
       'La app',
       'Privacidad',

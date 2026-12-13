@@ -3,7 +3,7 @@ import BackLink from '../../components/ui/BackLink.jsx';
 const sections = [
   [
     'Qué se guarda',
-    'Los tanqueos que registras (fecha, kilometraje y valor) y el correo con el que entras. Se almacenan en Supabase y solo tu cuenta puede leerlos.',
+    'Tus vehículos (nombre, placa, marca, modelo y año), los tanqueos que registras (fecha, kilometraje y valor) y el correo con el que entras. Se almacenan en Supabase y solo tu cuenta puede leerlos.',
   ],
   [
     'Cookies y almacenamiento en tu dispositivo',

@@ -8,6 +8,7 @@ import { createAuthRepository } from './infrastructure/supabase/authRepository.j
 import { createSupabaseClient } from './infrastructure/supabase/client.js';
 import { ConfigError, readConfig } from './infrastructure/supabase/config.js';
 import { createTankingRepository } from './infrastructure/supabase/tankingRepository.js';
+import { createVehicleRepository } from './infrastructure/supabase/vehicleRepository.js';
 import UpdatePrompt from './features/pwa/UpdatePrompt.jsx';
 import './styles/index.css';
 
@@ -16,7 +17,9 @@ function buildApp() {
     const client = createSupabaseClient(readConfig(import.meta.env));
     const repository = createTankingRepository(client);
     const store = createLocalStore();
-    const createTankings = (userId) => createTankingService({ repository, store, userId });
+    const vehicleRepository = createVehicleRepository(client);
+    const createTankings = (userId) =>
+      createTankingService({ repository, vehicleRepository, store, userId });
     return <App repository={createAuthRepository(client)} createTankings={createTankings} />;
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;

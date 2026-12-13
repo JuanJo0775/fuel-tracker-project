@@ -128,11 +128,12 @@
   }
   .rodillos span {
     flex: 1;
+    min-width: 0;
     border-radius: 0.3rem;
     background: linear-gradient(#0b1118, #2d3e50 50%, #0b1118);
     color: #fff;
     text-align: center;
-    font-size: 2.6rem;
+    font-size: min(2.6rem, 11vw);
     font-weight: 700;
     line-height: 4rem;
     font-variant-numeric: tabular-nums;
